@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4efec">
+<title>أهداف الشهر</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div id="login" class="login" hidden>
+  <h1>أهداف الشهر</h1>
+  <p class="muted">سجّل دخولك عشان تشوف أهدافك.</p>
+  <form id="login-form">
+    <input id="email" type="email" inputmode="email" autocomplete="username" placeholder="الإيميل" dir="ltr" required>
+    <input id="password" type="password" autocomplete="current-password" placeholder="الباسورد" dir="ltr" required>
+    <button type="submit" class="primary">دخول</button>
+    <p id="login-error" class="error" hidden></p>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <header>
+    <h1>أهداف الشهر</h1>
+    <div class="month-nav">
+      <button type="button" id="prev-month" aria-label="الشهر السابق">›</button>
+      <span id="month-label">—</span>
+      <button type="button" id="next-month" aria-label="الشهر التالي">‹</button>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <h2>أهداف الشهر</h2>
+      <div id="goals"></div>
+      <button type="button" id="add-goal" class="ghost">+ هدف جديد</button>
+      <form id="goal-form" class="card form" hidden>
+        <input id="goal-title" placeholder="الهدف" autocomplete="off">
+        <input id="goal-measure" placeholder="إزاي تعرف إنك وصلت؟ (اختياري)" autocomplete="off">
+        <div class="row">
+          <button type="submit" class="primary">حفظ الهدف</button>
+          <button type="button" id="cancel-goal" class="ghost">إلغاء</button>
+        </div>
+      </form>
+    </section>
+
+    <section>
+      <h2>مراجعة آخر الشهر</h2>
+      <div id="reviews"></div>
+    </section>
+
+    <p id="status" class="status" aria-live="polite"></p>
+  </main>
+</div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
