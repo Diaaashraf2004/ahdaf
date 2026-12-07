@@ -277,7 +277,7 @@ input.goal-measure:focus { outline: none; }
   flex: 0 0 auto;
   border: 0;
   background: none;
-  color: var(--line);
+  color: #cfc3ab;
   font-size: 18px;
   line-height: 1;
   padding: 2px 4px;
@@ -302,8 +302,8 @@ input.goal-measure:focus { outline: none; }
   content: "";
   position: absolute;
   inset-inline-start: -16px;
-  top: 10px;
-  bottom: 8px;
+  top: 8px;
+  bottom: -2px;
   width: 1px;
   background: var(--line);
 }
@@ -488,7 +488,8 @@ input.goal-measure:focus { outline: none; }
   background: transparent;
   padding: 8px 0;
   min-height: 62px;
-  resize: vertical;
+  resize: none;
+  field-sizing: content;
   font-family: var(--sans);
   font-size: 15px;
   line-height: 1.85;
