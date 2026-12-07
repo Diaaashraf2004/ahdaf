@@ -91,6 +91,13 @@ async function deleteGoal(goal) {
 const daysOf = (goalId) => new Set(state.progress.filter((row) => row.goal_id === goalId).map(dayOf));
 const entryFor = (goalId, day) => state.progress.find((row) => row.goal_id === goalId && dayOf(row) === day) || null;
 
+function goalStart(goal) {
+  const logged = Array.from(daysOf(goal.id)).sort();
+  const created = (goal.created_at || '').slice(0, 10);
+  const candidates = [created, logged[0]].filter(Boolean).sort();
+  return candidates[0] || TODAY;
+}
+
 function series(goalId) {
   const days = daysOf(goalId);
   let run = 0;
@@ -251,7 +258,8 @@ async function saveProp(goal, key, value) {
 
 function propCell(goal, key, kind, options) {
   const cell = el('td');
-  const btn = el('button', null, (goal[key] || (kind === 'number' ? arNum(goal.weekly_target || 3) : '—')));
+  const shown = kind === 'number' ? arNum(goal.weekly_target || 3) : (goal[key] || '');
+  const btn = el('button', shown ? null : 'empty', shown || '—');
   btn.style.cssText = 'font:inherit;color:inherit;text-align:right;width:100%;padding:2px 4px;border-radius:4px';
   btn.addEventListener('click', () => {
     if (kind === 'select') {
@@ -513,10 +521,16 @@ async function renderGoalPage(id) {
   page.append(props);
   if (goal.note) page.append(el('div', 'callout', goal.note));
 
+  const start = goalStart(goal);
   const days = [];
   const cursor = new Date(`${TODAY}T12:00:00`);
-  for (let i = 0; i < 21; i += 1) { days.push(ymd(cursor)); cursor.setDate(cursor.getDate() - 1); }
-  page.append(el('div', 'section-title', 'آخر ٢١ يوم'));
+  for (let i = 0; i < 21; i += 1) {
+    const key = ymd(cursor);
+    if (key < start) break;
+    days.push(key);
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  page.append(el('div', 'section-title', days.length <= 1 ? 'النهاردة' : `آخر ${arNum(days.length)} يوم`));
   days.forEach((day) => {
     const logged = entryFor(goal.id, day);
     const block = el('div', 'block');
