@@ -354,7 +354,9 @@ function drawTable() {
   const table = el('table', 'grid');
   const head = el('tr');
   ['الهدف', 'التكرار', 'الوحدة', 'الوقت المفضل', 'التصنيف', 'الحالة', 'آخر مرة', 'السلسلة'].forEach((label) => head.append(el('th', null, label)));
-  table.append(el('thead')).append(head);
+  const thead = el('thead');
+  thead.append(head);
+  table.append(thead);
   const body = el('tbody');
   if (!state.goals.length) {
     const row = el('tr');
@@ -633,7 +635,9 @@ async function renderPrayer() {
   const table = el('table', 'grid');
   const head = el('tr');
   ['الصلاة', 'الوقت', 'الحالة'].forEach((label) => head.append(el('th', null, label)));
-  table.append(el('thead')).append(head);
+  const thead = el('thead');
+  thead.append(head);
+  table.append(thead);
   const body = el('tbody');
   PRAYERS.forEach((prayer) => {
     const info = stateFor(prayer, TODAY, times, NOW);
