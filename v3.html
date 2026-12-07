@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f2ff">
+<title>أهداف · نسخة ٣ — الشهر</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="أهدافي">
+<style>
+/* shared structure for the three design directions */
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{min-height:100vh;font-size:16px;line-height:1.55;text-rendering:optimizeLegibility;-webkit-text-size-adjust:100%}
+img,svg{max-width:100%}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+input{font:inherit}
+p{margin:0}
+.wrap{width:100%;max-width:560px;margin:0 auto;padding:0 16px}
+[hidden]{display:none !important}
+
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 18px}
+.login-card{width:100%;max-width:400px}
+.brand{margin:0 0 6px;font-size:13px}
+.login-title{margin:0 0 8px;font-size:26px;line-height:1.25}
+.lede{margin:0 0 22px;font-size:15px}
+.login-form{display:flex;flex-direction:column;gap:10px}
+.login-form input{width:100%;padding:14px;border-radius:12px;border:1px solid transparent;text-align:left}
+.btn-primary{width:100%;padding:14px 18px;border-radius:12px;font-weight:600;font-size:16px}
+.error{margin:6px 0 0;font-size:13.5px}
+
+.app-header{position:sticky;top:0;z-index:20}
+.month-nav{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.month-step{width:38px;height:38px;display:grid;place-items:center;font-size:19px;border-radius:999px}
+.month-title{flex:1;text-align:center;font-size:17px}
+.month-hint{margin:6px 0 0;text-align:center;font-size:12.5px;min-height:16px}
+.hdr-row{display:flex;justify-content:flex-start;gap:8px;margin:8px 0 0}
+.hdr-link{padding:7px 14px;border-radius:999px;font-size:13px;font-weight:600}
+
+.composer{margin:18px 0 8px}
+.hero{text-align:center;padding:8px 0 16px}
+.illo{width:118px;height:auto;margin:0 auto 10px;display:block}
+.hero-title{margin:0 0 6px;font-size:20px;line-height:1.35}
+.hero-sub{margin:0;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 16px}
+.chip{padding:8px 14px;border-radius:999px;font-size:13.5px;white-space:nowrap}
+.add-row{display:flex;gap:8px;align-items:center}
+.add-row input{flex:1;padding:13px 14px;border-radius:12px;border:1px solid transparent;min-width:0}
+.btn-add{padding:13px 20px;border-radius:12px;font-weight:600;font-size:15px;white-space:nowrap}
+
+.block-title{margin:22px 0 10px;font-size:16px}
+.goals{display:flex;flex-direction:column;gap:10px}
+.card{border-radius:16px}
+.card.goal{display:flex;align-items:center;gap:12px;padding:14px 15px}
+.goal-top{display:flex;align-items:center}
+.check{appearance:none;-webkit-appearance:none;width:22px;height:22px;border-radius:50%;margin:0;flex:0 0 auto;position:relative;cursor:pointer}
+.check:checked::after{content:'';position:absolute;inset:0;margin:auto;width:8px;height:8px;border-radius:50%}
+.goal-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.goal-link{padding:0;text-align:right;font-size:16px;font-weight:600;line-height:1.35;background:none;border:0;overflow-wrap:anywhere}
+.goal.done .goal-link{text-decoration:line-through;opacity:.55}
+.goal-meta{font-size:12.5px}
+.goal-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.plus{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:20px;line-height:1}
+.remove{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:16px}
+
+.week-block{margin:14px 0 4px}
+.card.week{padding:14px 15px}
+.week-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
+.week-label{font-size:13px}
+.week-range{font-size:12px}
+.week-target{font-size:12.5px;margin-bottom:8px}
+.wgroup{margin-top:10px}
+.wrow{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:6px 0}
+.what{font-size:14px}
+.when{font-size:12px}
+.wempty{font-size:13px;padding:6px 0}
+.review-section{margin:18px 0 0}
+.review-link{display:flex;width:100%;align-items:center;justify-content:space-between;padding:14px 15px;border-radius:14px;font-size:14.5px}
+.chev{font-size:16px}
+.reviews{margin-top:10px;display:flex;flex-direction:column;gap:10px}
+.card.review{padding:14px 15px;font-size:14px;line-height:1.6}
+
+.goal-page{padding-bottom:40px}
+.gp-top{display:flex;flex-direction:column;gap:6px;margin:18px 0 14px}
+.gp-back{align-self:flex-start;padding:7px 13px;border-radius:999px;font-size:13px}
+.gp-title{margin:0;font-size:24px;line-height:1.3}
+.gp-sub{margin:0;font-size:13px}
+.gp-stats{display:flex;align-items:center;gap:12px;margin:0 0 14px}
+.gp-count{font-size:22px;font-weight:700;white-space:nowrap}
+.gp-bar{flex:1;height:8px;border-radius:999px;overflow:hidden}
+.gp-bar span{display:block;height:100%;border-radius:999px}
+.card.gp-card{padding:14px 15px;margin-bottom:12px}
+.glabel{display:flex;align-items:center;gap:7px;font-size:12.5px;margin:0 0 10px}
+.gdot{width:7px;height:7px;border-radius:50%;display:inline-block}
+.steps{display:flex;flex-direction:column;gap:8px}
+.step{display:flex;align-items:center;gap:10px;padding:8px 0}
+.step-input{flex:1;border:0;background:none;padding:6px 0;font-size:14.5px;min-width:0}
+.targets{display:flex;flex-direction:column;gap:8px}
+.target-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0}
+.target-label{font-size:14.5px}
+.tpill{font-size:13px;padding:5px 11px;border-radius:999px;white-space:nowrap}
+
+.pr-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:16px 0 12px;flex-wrap:wrap}
+.pr-title{margin:0;font-size:22px}
+.pr-date{font-size:12.5px}
+.pr-list{padding:4px 15px}
+.pr-row{display:flex;align-items:center;gap:10px;padding:12px 0}
+.pr-name{flex:1;font-size:15.5px;font-weight:600;text-align:right}
+.pr-time{font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pr-state{font-size:12px;padding:5px 12px;border-radius:999px;white-space:nowrap}
+.card.pr-owed,.card.pr-history,.card.pr-push,.quote-card{padding:14px 15px;margin-bottom:10px}
+.pr-streak{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}
+.pr-streak b{font-size:20px}
+.pr-slip{font-size:13px;line-height:1.6}
+.pr-push-text{font-size:13px;line-height:1.65;margin:0}
+.qtext{font-size:15.5px;line-height:1.7;margin:0 0 6px}
+.qsrc{font-size:12.5px;margin:0}
+.status{min-height:18px;margin:14px 0 0;font-size:12.5px;text-align:center}
+
+.skeleton{display:flex;flex-direction:column;gap:10px}
+.sk-card{height:66px;border-radius:16px}
+
+/* calendar (v3) */
+.cal{margin:6px 0 14px}
+.cal-head{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:6px}
+.cal-head span{text-align:center;font-size:11.5px;opacity:.65}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal-cell{position:relative;aspect-ratio:1/1;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:14px;font-variant-numeric:tabular-nums}
+.cal-cell.blank{background:transparent;pointer-events:none}
+.cal-cell .dot{position:absolute;bottom:7px;left:50%;transform:translateX(-50%);width:5px;height:5px;border-radius:50%}
+.cal-cell.today{outline:2px solid currentColor}
+.sheet{position:fixed;inset:auto 0 0 0;z-index:40;max-height:82vh;overflow:auto;padding:18px 18px 26px;border-radius:24px 24px 0 0;transform:translateY(0);transition:transform .22s ease}
+.sheet[hidden]{display:none !important}
+.sheet-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.sheet-title{margin:0;font-size:19px}
+.sheet-close{font-size:20px;width:34px;height:34px;border-radius:50%}
+.sheet-backdrop{position:fixed;inset:0;z-index:30;background:rgba(20,15,35,.35)}
+.sheet-row{display:flex;align-items:center;gap:10px;padding:11px 0}
+
+/* variant badge */
+.vbadge{position:fixed;bottom:12px;left:12px;z-index:60;font-size:11.5px;padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.9);color:#6b6154;box-shadow:0 4px 14px rgba(0,0,0,.10);font-family:"IBM Plex Sans Arabic",system-ui,sans-serif}
+
+/* ٣ — حيوي: تدرجات، كروت كبيرة، أرقام وحلقات */
+:root{
+  --v:#6c5ce7;--c:#ff7a59;--ink:#1c1630;--ink2:#6f6885;--card:#fff;
+  --line:#ece8f7;--ok:#159a6b;--warn:#c07a12;--bad:#d64545;
+  --grad:linear-gradient(135deg,#6c5ce7 0%,#9b6cff 45%,#ff7a59 100%);
+}
+body{background:linear-gradient(180deg,#f5f2ff 0%,#fff3ec 46%,#ffffff 100%);background-attachment:fixed;color:var(--ink);font-family:"IBM Plex Sans Arabic",system-ui,sans-serif}
+.brand,.login-title,.hero-title,.month-title,.gp-title,.pr-title,.goal-link,.block-title,.pr-streak b,.gp-count{font-family:Cairo,"IBM Plex Sans Arabic",sans-serif;font-weight:800}
+.wrap{max-width:560px;padding:0 18px}
+
+/* login */
+.login{background:transparent;align-items:flex-start;padding:52px 18px 40px}
+.login-card{max-width:400px;background:#fff;border-radius:28px;padding:28px 22px 24px;box-shadow:0 18px 50px rgba(108,92,231,.16)}
+.brand{font-size:12.5px;color:var(--v);font-weight:700;margin-bottom:12px}
+.login-title{font-size:29px;line-height:1.2;margin-bottom:8px}
+.lede{color:var(--ink2);font-size:14.5px;margin-bottom:22px}
+.login-form{gap:12px}
+.login-form input{background:#f7f5ff;border:1.5px solid transparent;border-radius:16px;padding:15px;font-size:16px}
+.login-form input:focus{outline:none;border-color:#c9beff;background:#fff}
+.btn-primary{background:var(--grad);color:#fff;border-radius:16px;padding:15px;font-family:Cairo,sans-serif;font-weight:700;font-size:16px;box-shadow:0 8px 20px rgba(108,92,231,.28)}
+.error{color:var(--bad)}
+
+/* header */
+.app-header{background:transparent;padding:10px 0 0}
+.month-nav{background:#fff;border-radius:22px;padding:8px 10px;box-shadow:0 8px 24px rgba(108,92,231,.10)}
+.month-step{background:#f5f2ff;color:var(--v);width:34px;height:34px;font-size:18px}
+.month-title{font-size:17px;font-weight:800;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.month-hint{color:var(--ink2);font-size:12.5px;margin-top:8px}
+.hdr-row{justify-content:center;margin:10px 0 0}
+.hdr-link{background:#fff;color:var(--v);font-weight:700;padding:9px 18px;box-shadow:0 6px 18px rgba(108,92,231,.14)}
+
+/* composer */
+.composer{margin:18px 0 6px}
+.hero{padding:6px 0 16px}
+.illo{width:104px;margin-bottom:6px}
+.hero-title{font-size:22px;line-height:1.3;margin-bottom:6px}
+.hero-sub{color:var(--ink2);font-size:14px}
+.chips{gap:8px;margin-bottom:16px}
+.chip{background:#fff;color:var(--v);font-weight:600;box-shadow:0 6px 16px rgba(108,92,231,.12)}
+.chip:active{background:#f5f2ff}
+.add-row{gap:8px;background:#fff;border-radius:20px;padding:6px;box-shadow:0 10px 26px rgba(108,92,231,.12)}
+.add-row input{background:transparent;border:0;border-radius:16px;padding:12px 12px;font-size:15.5px}
+.add-row input:focus{outline:none}
+.btn-add{background:var(--grad);color:#fff;border-radius:15px;padding:12px 18px;font-weight:700;font-size:15px}
+
+/* lists */
+.block-title{font-size:15px;color:var(--ink);margin:24px 0 10px}
+.goals{gap:12px}
+.card.goal{background:var(--card);border-radius:22px;padding:16px 16px;box-shadow:0 10px 26px rgba(108,92,231,.10);gap:12px}
+.check{width:26px;height:26px;border:2px solid #ddd6f7;background:#fff}
+.check:checked{background:var(--grad);border-color:transparent}
+.check:checked::after{background:#fff;width:10px;height:10px}
+.goal-link{font-size:17px;font-weight:800;color:var(--ink)}
+.goal-meta{color:var(--ink2);font-size:12.5px;font-weight:500}
+.plus{width:38px;height:38px;background:var(--grad);color:#fff;font-weight:700;box-shadow:0 8px 18px rgba(108,92,231,.30)}
+.remove{background:#f7f5ff;color:var(--ink2)}
+
+/* week + review */
+.week-block{margin:16px 0 4px}
+.card.week,.card.review,.card.pr-owed,.card.pr-history,.card.pr-push,.quote-card,.card.gp-card{background:#fff;border-radius:22px;box-shadow:0 10px 26px rgba(108,92,231,.10);padding:16px}
+.week-label{font-weight:800;color:var(--v)}
+.week-range,.week-target,.when,.wempty{color:var(--ink2)}
+.wrow{padding:7px 0}
+.what{font-size:14.5px;font-weight:600}
+.review-link{background:#fff;border-radius:22px;box-shadow:0 10px 26px rgba(108,92,231,.10);font-weight:700;color:var(--v);padding:16px}
+.chev{color:#b9aef0}
+
+/* goal page */
+.goal-page{padding-bottom:44px}
+.gp-top{gap:8px;margin:18px 0 16px}
+.gp-back{background:#fff;color:var(--v);font-weight:700;box-shadow:0 6px 16px rgba(108,92,231,.14)}
+.gp-title{font-size:27px;line-height:1.25}
+.gp-sub{color:var(--ink2)}
+.gp-stats{background:#fff;border-radius:20px;padding:14px 16px;box-shadow:0 10px 26px rgba(108,92,231,.10);gap:14px}
+.gp-count{font-size:26px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gp-bar{height:10px;background:#f1ecff}
+.gp-bar span{background:var(--grad)}
+.glabel{color:var(--ink2);font-weight:700}
+.gdot{background:var(--c)}
+.step{padding:9px 0}
+.step-input{color:var(--ink)}
+.target-row{padding:10px 0}
+.target-label{font-weight:600}
+.tpill{background:#f5f2ff;color:var(--v);font-weight:700}
+
+/* prayer */
+.pr-title{font-size:26px}
+.pr-date{color:var(--ink2)}
+.pr-list{padding:6px 16px}
+.pr-row{padding:13px 0;border-bottom:1px solid var(--line)}
+.pr-row:last-child{border-bottom:0}
+.pr-name{font-weight:800;font-family:Cairo,sans-serif}
+.pr-time{color:var(--ink2);font-weight:600}
+.pr-state{font-weight:700}
+.pr-state.ontime{background:#e6f7ef;color:var(--ok)}
+.pr-state.late{background:#fff3e0;color:var(--warn)}
+.pr-state.missed{background:#ffeceb;color:var(--bad)}
+.pr-state.pending{background:#f5f2ff;color:var(--v)}
+.pr-streak b{font-size:24px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pr-slip,.pr-push-text{color:var(--ink2)}
+.qtext{font-family:Cairo,sans-serif;font-weight:600;font-size:16.5px;line-height:1.8}
+.qsrc{color:var(--ink2)}
+.status{color:var(--ink2)}
+.sk-card{background:#fff;border-radius:22px;box-shadow:0 10px 26px rgba(108,92,231,.08)}
+
+/* calendar */
+.cal-head span{color:var(--ink2);font-weight:600}
+.cal-cell{background:#fff;color:var(--ink);box-shadow:0 6px 16px rgba(108,92,231,.08);font-weight:600}
+.cal-cell.blank{background:transparent;box-shadow:none}
+.cal-cell.today{outline-color:var(--v);color:var(--v);font-weight:800}
+.cal-cell .dot{background:var(--c)}
+.cal-cell.has{background:linear-gradient(160deg,#f3efff,#fff0ea)}
+.sheet{background:#fff;box-shadow:0 -20px 50px rgba(28,22,48,.22)}
+.sheet-title{font-family:Cairo,sans-serif;font-weight:800}
+.sheet-close{background:#f5f2ff;color:var(--v)}
+.sheet-row{border-bottom:1px solid var(--line)}
+.sheet-row:last-child{border-bottom:0}
+.sheet .goal-link{font-size:16px}
+
+</style>
+</head>
+<body class="v3">
+<div class="vbadge">٣ · الشهر أولاً</div>
+<div id="login" class="login" hidden>
+  <div class="login-card">
+    <p class="brand">أهداف · الشهر</p>
+    <h1 class="login-title">ادخل مرة واحدة وشوف شهرك.</h1>
+    <form id="login-form" class="login-form">
+      <input id="email" type="email" inputmode="email" autocomplete="username" placeholder="الإيميل" dir="ltr" required>
+      <input id="password" type="password" autocomplete="current-password" placeholder="الباسورد" dir="ltr" required>
+      <button type="submit" class="btn-primary">دخول</button>
+      <p id="login-error" class="error" hidden></p>
+    </form>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <header class="app-header">
+    <div class="wrap">
+      <div class="month-nav">
+        <button type="button" id="prev" class="month-step" aria-label="الشهر السابق">›</button>
+        <span id="month" class="month-title">—</span>
+        <button type="button" id="next" class="month-step" aria-label="الشهر التالي">‹</button>
+      </div>
+      <p id="hint" class="month-hint"></p>
+      <div class="hdr-row"><button type="button" id="prayer" class="hdr-link">الصلوات</button></div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="home">
+      <div class="cal">
+        <div class="cal-head" id="cal-head"></div>
+        <div class="cal-grid" id="cal-grid"></div>
+      </div>
+      <p id="cal-hint" class="month-hint"></p>
+    </section>
+
+    <section id="goal-page" class="goal-page" hidden></section>
+    <p id="status" class="status" aria-live="polite"></p>
+  </main>
+</div>
+
+<div id="backdrop" class="sheet-backdrop" hidden></div>
+<section id="sheet" class="sheet" hidden></section>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const SUPABASE_URL = 'https://pwgmmqsosiufxwmmonon.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB3Z21tcXNvc2l1Znh3bW1vbm9uIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1OTg1NjYsImV4cCI6MjExMjE3NDU2Nn0.2RdcSCCA7zdM2VYv0G6MWMR7F0rmFu8GsUbp1PQKGrc';
+const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const DAYNAMES = ['الأحد','الاتنين','التلات','الأربع','الخميس','الجمعة','السبت'];
+const AR = '٠١٢٣٤٥٦٧٨٩';
+const arNum = (v) => String(v).replace(/[0-9]/g, (d) => AR[Number(d)]);
+const pad = (n) => String(n).padStart(2, '0');
+const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const NOW = new Date();
+const TODAY = ymd(NOW);
+const YM = `${NOW.getFullYear()}-${pad(NOW.getMonth() + 1)}`;
+const monthTitle = (k) => { const [y, m] = k.split('-').map(Number); return `${MONTHS[m - 1]} ${arNum(y)}`; };
+const dayLabel = (key) => { const [y, m, d] = key.split('-').map(Number); const dt = new Date(y, m - 1, d); return `${arNum(d)} ${MONTHS[m - 1]}`; };
+const $ = (id) => document.getElementById(id);
+function el(tag, cls, text) { const node = document.createElement(tag); if (cls) node.className = cls; if (text != null) node.textContent = text; return node; }
+
+const loginEl = $('login');
+const appEl = $('app');
+
+async function signIn(email, password) {
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  return error;
+}
+
+function wireLogin(onDone) {
+  const form = $('login-form');
+  const err = $('login-error');
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    err.hidden = true;
+    const btn = form.querySelector('button');
+    btn.disabled = true;
+    const error = await signIn($('email').value.trim(), $('password').value);
+    btn.disabled = false;
+    if (error) { err.textContent = 'الإيميل أو الباسورد مش مظبوط.'; err.hidden = false; return; }
+    loginEl.hidden = true; appEl.hidden = false; onDone();
+  });
+}
+
+async function start(onReady) {
+  const { data } = await supabase.auth.getSession();
+  const session = data && data.session;
+  if (session) { loginEl.hidden = true; appEl.hidden = false; onReady(session.user); }
+  else { loginEl.hidden = false; appEl.hidden = true; wireLogin(() => onReady(null)); }
+  supabase.auth.onAuthStateChange((event, next) => {
+    if (event === 'SIGNED_OUT') { loginEl.hidden = false; appEl.hidden = true; }
+  });
+}
+
+async function loadGoals(ymValue) {
+  const { data } = await supabase.from('goals').select('*').eq('ym', ymValue).order('position', { ascending: true }).order('created_at', { ascending: true });
+  return data || [];
+}
+
+async function loadProgress(ymValue) {
+  const { data } = await supabase.from('progress').select('*').eq('ym', ymValue).order('created_at', { ascending: true });
+  return data || [];
+}
+
+async function currentUser() {
+  const { data } = await supabase.auth.getUser();
+  return data && data.user;
+}
+
+async function addProgress(goalId, ymValue, body, day) {
+  const user = await currentUser();
+  if (!user) return null;
+  const row = { user_id: user.id, goal_id: goalId, ym: ymValue, body: body || '' };
+  if (day) row.created_at = new Date(`${day}T12:00:00`).toISOString();
+  const { data, error } = await supabase.from('progress').insert(row).select().single();
+  return error ? null : data;
+}
+
+async function removeProgress(id) {
+  await supabase.from('progress').delete().eq('id', id);
+}
+
+async function addGoal(title, ymValue, position) {
+  const user = await currentUser();
+  if (!user) return null;
+  const { data, error } = await supabase.from('goals').insert({ user_id: user.id, ym: ymValue, title, position: position || 0 }).select().single();
+  return error ? null : data;
+}
+
+async function toggleGoalDone(goal, done) {
+  await supabase.from('goals').update({ done }).eq('id', goal.id);
+}
+
+const dayOf = (row) => (row.created_at || '').slice(0, 10);
+
+/* نسخة ٣ — الشهر أولاً: الجدول هو الشاشة، واليوم يفتح شيت صغير */
+let ym = YM;
+let goals = [];
+let progress = [];
+let openDay = null;
+
+start(async () => { await refresh(); });
+
+$('prayer').addEventListener('click', () => { location.href = '../?t=1#/prayer'; });
+$('prev').addEventListener('click', () => shift(-1));
+$('next').addEventListener('click', () => shift(1));
+$('backdrop').addEventListener('click', closeSheet);
+
+function shift(delta) {
+  const [y, m] = ym.split('-').map(Number);
+  const d = new Date(y, m - 1 + delta, 1);
+  ym = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
+  closeSheet();
+  refresh();
+}
+
+async function refresh() {
+  $('month').textContent = monthTitle(ym);
+  $('hint').textContent = '';
+  goals = await loadGoals(ym);
+  progress = await loadProgress(ym);
+  drawCalendar();
+  $('cal-hint').textContent = goals.length
+    ? `${arNum(goals.length)} أهداف · دوس على أي يوم تشوفه`
+    : 'لسه مفيش أهداف. دوس على يوم واكتب أول حاجة.';
+}
+
+function dayMap() {
+  const map = new Map();
+  progress.forEach((row) => {
+    const key = dayOf(row);
+    if (!map.has(key)) map.set(key, []);
+    map.get(key).push(row);
+  });
+  return map;
+}
+
+function drawCalendar() {
+  const head = $('cal-head');
+  head.textContent = '';
+  ['أحد','تنين','تلات','أربع','خميس','جمعة','سبت'].forEach((name) => head.append(el('span', null, name)));
+
+  const grid = $('cal-grid');
+  grid.textContent = '';
+  const [y, m] = ym.split('-').map(Number);
+  const first = new Date(y, m - 1, 1);
+  const daysInMonth = new Date(y, m, 0).getDate();
+  const offset = first.getDay();
+  for (let i = 0; i < offset; i += 1) grid.append(el('div', 'cal-cell blank'));
+
+  const map = dayMap();
+  for (let day = 1; day <= daysInMonth; day += 1) {
+    const key = `${y}-${pad(m)}-${pad(day)}`;
+    const cell = el('button', 'cal-cell' + (map.has(key) ? ' has' : '') + (key === TODAY ? ' today' : ''), arNum(day));
+    cell.type = 'button';
+    if (map.has(key)) cell.append(el('span', 'dot'));
+    cell.addEventListener('click', () => openSheet(key));
+    grid.append(cell);
+  }
+}
+
+function openSheet(key) {
+  openDay = key;
+  const sheet = $('sheet');
+  sheet.textContent = '';
+  const top = el('div', 'sheet-top');
+  const title = el('h3', 'sheet-title', `${dayLabel(key)} · ${DAYNAMES[new Date(`${key}T12:00:00`).getDay()]}`);
+  const close = el('button', 'sheet-close', '×');
+  close.type = 'button';
+  close.setAttribute('aria-label', 'اقفل');
+  close.addEventListener('click', closeSheet);
+  top.append(title, close);
+  sheet.append(top);
+
+  const rows = progress.filter((row) => dayOf(row) === key);
+  const entries = el('div');
+  if (!rows.length) entries.append(el('p', 'wempty', 'مفيش حاجة متسجلة في اليوم ده.'));
+  rows.forEach((row) => {
+    const goal = goals.find((g) => g.id === row.goal_id);
+    const line = el('div', 'sheet-row');
+    const body = el('div', 'goal-body');
+    body.append(el('p', 'goal-link', row.body || (goal ? goal.title : '—')));
+    if (row.body && goal) body.append(el('span', 'goal-meta', goal.title));
+    const del = el('button', 'remove', '×');
+    del.type = 'button';
+    del.addEventListener('click', async () => {
+      await removeProgress(row.id);
+      progress = await loadProgress(ym);
+      drawCalendar();
+      openSheet(key);
+    });
+    line.append(body, del);
+    entries.append(line);
+  });
+  sheet.append(entries);
+
+  const goalsLabel = el('p', 'glabel', 'أهداف اليوم');
+  sheet.append(goalsLabel);
+  if (!goals.length) sheet.append(el('p', 'wempty', 'لسه مفيش أهداف الشهر ده.'));
+  goals.forEach((goal) => {
+    const logged = progress.find((row) => row.goal_id === goal.id && dayOf(row) === key);
+    const row = el('div', 'sheet-row');
+    const check = el('input', 'check');
+    check.type = 'checkbox';
+    check.checked = !!logged;
+    const label = el('button', 'goal-link', goal.title);
+    label.type = 'button';
+    label.style.flex = '1';
+    label.style.textAlign = 'right';
+    label.addEventListener('click', () => { closeSheet(); openGoal(goal); });
+    row.append(check, label);
+    row.addEventListener('click', async (event) => {
+      if (event.target === label) return;
+      if (logged) await removeProgress(logged.id);
+      else await addProgress(goal.id, ym, '', key);
+      progress = await loadProgress(ym);
+      drawCalendar();
+      openSheet(key);
+    });
+    sheet.append(row);
+  });
+
+  const form = el('form', 'add-row');
+  form.style.marginTop = '14px';
+  const input = el('input');
+  input.type = 'text';
+  input.placeholder = 'اكتب اللي عملته في اليوم ده';
+  const submit = el('button', 'btn-add', 'سجّل');
+  submit.type = 'submit';
+  form.append(input, submit);
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const text = input.value.trim();
+    if (!text) return;
+    let goal = goals.find((g) => text.includes(g.title)) || goals[0];
+    if (!goal) {
+      goal = await addGoal(text, ym, 0);
+      if (!goal) { $('status').textContent = 'مش اتحفظ، جرّب تاني'; return; }
+      goals = await loadGoals(ym);
+    }
+    await addProgress(goal.id, ym, text, key);
+    input.value = '';
+    progress = await loadProgress(ym);
+    drawCalendar();
+    openSheet(key);
+  });
+  sheet.append(form);
+
+  sheet.hidden = false;
+  $('backdrop').hidden = false;
+}
+
+function closeSheet() {
+  $('sheet').hidden = true;
+  $('backdrop').hidden = true;
+  openDay = null;
+}
+
+function openGoal(goal) {
+  $('home').hidden = true;
+  const page = $('goal-page');
+  page.hidden = false;
+  page.textContent = '';
+  const top = el('div', 'gp-top');
+  const back = el('button', 'gp-back', 'رجوع');
+  back.type = 'button';
+  back.addEventListener('click', () => { page.hidden = true; $('home').hidden = false; });
+  top.append(back, el('h2', 'gp-title', goal.title), el('p', 'gp-sub', monthTitle(ym)));
+
+  const days = Array.from(new Set(progress.filter((row) => row.goal_id === goal.id).map(dayOf))).sort().reverse();
+  const stats = el('div', 'gp-stats');
+  stats.append(el('span', 'gp-count', `${arNum(days.length)} أيام`));
+  const bar = el('div', 'gp-bar');
+  const fill = el('span');
+  fill.style.width = `${Math.min(100, Math.round((days.length / 30) * 100))}%`;
+  bar.append(fill);
+  stats.append(bar);
+
+  const card = el('div', 'card gp-card');
+  card.append(el('p', 'glabel', 'الأيام'));
+  if (!days.length) card.append(el('p', 'wempty', 'لسه مفيش أيام.'));
+  days.forEach((day) => card.append(el('div', 'step sheet-row', dayLabel(day))));
+  page.append(top, stats, card);
+}
+
+</script>
+</body>
+</html>
