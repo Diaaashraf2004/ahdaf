@@ -34,7 +34,7 @@ const PRAYER_QUOTES = [
 
 const state = {
   ym: `${NOW.getFullYear()}-${pad(NOW.getMonth() + 1)}`,
-  view: 'list',
+  view: localStorage.getItem('ahdaf-view') || 'list',
   goals: [], progress: [], reviews: [], user: null,
   prayerLog: [], openDay: null,
 };
@@ -144,7 +144,7 @@ async function render() {
 }
 
 function renderHome() {
-  $('crumb-label').textContent = 'أهداف الشهر';
+  $('crumb-label').textContent = '';
   $('emoji').textContent = '📓';
   $('page-title').textContent = monthTitle(state.ym);
   const sub = $('page-sub');
@@ -162,14 +162,16 @@ function drawViews() {
   });
   $('view-list').hidden = state.view !== 'list';
   $('view-table').hidden = state.view !== 'table';
+  $('view-board').hidden = state.view !== 'board';
   $('view-cal').hidden = state.view !== 'cal';
   if (state.view === 'list') drawList();
   if (state.view === 'table') drawTable();
+  if (state.view === 'board') drawBoard();
   if (state.view === 'cal') drawCal();
 }
 
 Array.from($('views').children).forEach((btn) => {
-  btn.addEventListener('click', () => { state.view = btn.dataset.view; drawViews(); });
+  btn.addEventListener('click', () => { state.view = btn.dataset.view; localStorage.setItem('ahdaf-view', state.view); drawViews(); });
 });
 
 /* ---------- list view ---------- */
@@ -237,6 +239,113 @@ function drawList() {
   box.append(form);
 }
 
+/* ---------- properties ---------- */
+
+const UNITS = ['مرة', 'صفحة', 'دقيقة', 'جزء', 'ساعة'];
+const STATUSES = ['شغال', 'متوقف', 'خلص'];
+
+async function saveProp(goal, key, value) {
+  goal[key] = value;
+  await supabase.from('goals').update({ [key]: value }).eq('id', goal.id);
+}
+
+function propCell(goal, key, kind, options) {
+  const cell = el('td');
+  const btn = el('button', null, (goal[key] || (kind === 'number' ? arNum(goal.weekly_target || 3) : '—')));
+  btn.style.cssText = 'font:inherit;color:inherit;text-align:right;width:100%;padding:2px 4px;border-radius:4px';
+  btn.addEventListener('click', () => {
+    if (kind === 'select') {
+      const select = el('select');
+      select.style.cssText = 'font:inherit;border:1px solid var(--line);border-radius:4px;padding:3px 6px;background:#fff;width:100%';
+      options.forEach((option) => {
+        const opt = el('option', null, option);
+        opt.value = option;
+        if (option === goal[key]) opt.selected = true;
+        select.append(opt);
+      });
+      cell.textContent = '';
+      cell.append(select);
+      select.focus();
+      select.addEventListener('change', async () => { await saveProp(goal, key, select.value); drawViews(); });
+      select.addEventListener('blur', () => drawViews());
+      return;
+    }
+    const input = el('input');
+    input.type = kind === 'number' ? 'number' : 'text';
+    input.value = kind === 'number' ? String(goal.weekly_target || 3) : (goal[key] || '');
+    input.style.cssText = 'font:inherit;border:1px solid var(--line);border-radius:4px;padding:3px 6px;width:100%';
+    cell.textContent = '';
+    cell.append(input);
+    input.focus();
+    const commit = async () => {
+      if (kind === 'number') await saveProp(goal, 'weekly_target', Number(input.value) || 3);
+      else await saveProp(goal, key, input.value.trim());
+      drawViews();
+    };
+    input.addEventListener('blur', commit);
+    input.addEventListener('keydown', (event) => { if (event.key === 'Enter') input.blur(); });
+  });
+  cell.append(btn);
+  return cell;
+}
+
+/* ---------- board view ---------- */
+
+function drawBoard() {
+  const box = $('view-board');
+  box.textContent = '';
+  const groups = new Map();
+  state.goals.forEach((goal) => {
+    const key = (goal.category || 'عام').trim() || 'عام';
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(goal);
+  });
+  if (!groups.size) { box.append(el('div', 'callout', 'لسه مفيش أهداف.')); return; }
+  const board = el('div', 'board');
+  groups.forEach((list, name) => {
+    const col = el('div', 'col');
+    col.append(el('div', 'col-head', `${name} · ${arNum(list.length)}`));
+    list.forEach((goal) => {
+      const logged = entryFor(goal.id, TODAY);
+      const card = el('button', 'card-block' + (logged ? ' done' : ''));
+      card.type = 'button';
+      card.append(el('div', 'card-title', goal.title));
+      const meta = el('div', 'card-meta');
+      meta.textContent = `${arNum(daysOf(goal.id).size)} أيام · ${arNum(goal.weekly_target || 3)} في الأسبوع`;
+      card.append(meta);
+      card.addEventListener('click', async () => {
+        if (logged) { await removeProgress(logged.id); toast('اتشال'); }
+        else { const created = await addProgress(goal.id, TODAY); if (!created) { toast('مش اتحفظ'); return; } toast('اتسجل'); }
+        drawViews();
+      });
+      col.append(card);
+    });
+    board.append(col);
+  });
+  box.append(board);
+}
+
+/* ---------- templates ---------- */
+
+const TEMPLATES = [
+  { title: 'قرآن يومي', unit: 'صفحة', weekly_target: 7, category: 'دين', pref_time: 'بعد الفجر', note: 'ورد يومي' },
+  { title: 'جيم ٣ مرات', unit: 'مرة', weekly_target: 3, category: 'صحة', pref_time: 'بالليل', note: '' },
+  { title: 'مذاكرة', unit: 'ساعة', weekly_target: 5, category: 'شغل', pref_time: 'بعد العصر', note: '' },
+];
+
+async function addFromTemplate(template) {
+  const row = {
+    user_id: state.user.id, ym: state.ym, title: template.title, position: state.goals.length,
+    unit: template.unit, weekly_target: template.weekly_target, category: template.category,
+    pref_time: template.pref_time, note: template.note, status: 'شغال',
+  };
+  const { data, error } = await supabase.from('goals').insert(row).select().single();
+  if (error) { toast('مش اتحفظ'); return; }
+  state.goals.push(data);
+  drawViews();
+  toast('اتضاف');
+}
+
 /* ---------- table view ---------- */
 
 function drawTable() {
@@ -244,13 +353,13 @@ function drawTable() {
   box.textContent = '';
   const table = el('table', 'grid');
   const head = el('tr');
-  ['الهدف', 'التكرار', 'آخر مرة', 'السلسلة'].forEach((label) => head.append(el('th', null, label)));
+  ['الهدف', 'التكرار', 'الوحدة', 'الوقت المفضل', 'التصنيف', 'الحالة', 'آخر مرة', 'السلسلة'].forEach((label) => head.append(el('th', null, label)));
   table.append(el('thead')).append(head);
   const body = el('tbody');
   if (!state.goals.length) {
     const row = el('tr');
     const cell = el('td', null, 'لسه مفيش أهداف.');
-    cell.colSpan = 4;
+    cell.colSpan = 8;
     cell.style.color = 'var(--muted)';
     row.append(cell);
     body.append(row);
@@ -260,7 +369,11 @@ function drawTable() {
     const name = el('td', 'name', goal.title);
     name.addEventListener('click', () => { location.hash = `#/g/${goal.id}`; });
     row.append(name);
-    row.append(el('td', null, `${arNum(goal.weekly_target || 3)} في الأسبوع`));
+    row.append(propCell(goal, 'weekly_target', 'number'));
+    row.append(propCell(goal, 'unit', 'select', UNITS));
+    row.append(propCell(goal, 'pref_time', 'text'));
+    row.append(propCell(goal, 'category', 'text'));
+    row.append(propCell(goal, 'status', 'select', STATUSES));
     const last = lastDay(goal.id);
     row.append(el('td', null, last ? shortDate(last) : '—'));
     const run = series(goal.id);
@@ -275,6 +388,16 @@ function drawTable() {
   add.append(el('span', 'plus', '+'), el('span', null, 'صف جديد'));
   add.addEventListener('click', () => { state.view = 'list'; drawViews(); });
   box.append(add);
+
+  box.append(el('div', 'section-title', 'قوالب جاهزة'));
+  const row = el('div', 'pill-row');
+  TEMPLATES.forEach((template) => {
+    const btn = el('button', 'btn', template.title);
+    btn.type = 'button';
+    btn.addEventListener('click', () => addFromTemplate(template));
+    row.append(btn);
+  });
+  box.append(row);
 }
 
 /* ---------- calendar view ---------- */
@@ -376,6 +499,17 @@ async function renderGoalPage(id) {
   back.append(el('span', 'plus', '‹'), el('span', null, 'رجوع'));
   back.addEventListener('click', () => { location.hash = '#/'; });
   page.append(back);
+
+  const props = el('div', 'pill-row');
+  [
+    `${arNum(goal.weekly_target || 3)} في الأسبوع`,
+    goal.unit || 'مرة',
+    goal.pref_time || 'وقت مفتوح',
+    goal.category || 'عام',
+    goal.status || 'شغال',
+  ].forEach((text) => props.append(el('span', 'tag', text)));
+  page.append(props);
+  if (goal.note) page.append(el('div', 'callout', goal.note));
 
   const days = [];
   const cursor = new Date(`${TODAY}T12:00:00`);
