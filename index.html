@@ -3,31 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#fbf7ef">
+<meta name="theme-color" content="#fdf6e9">
 <title>أهداف الشهر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=Noto+Naskh+Arabic:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="styles.css?v=4">
+<link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
 
 <div id="login" class="login">
-  <div class="login-inner">
-    <p class="kicker">متابعة شهرية</p>
-    <h1 class="display">أهداف الشهر</h1>
-    <p class="lede">سجّل دخولك عشان تشوف أهدافك وتتابع اللي عملته.</p>
+  <div class="login-card">
+    <p class="brand">أهداف</p>
+    <h1 class="login-title">أهداف الشهر</h1>
+    <p class="lede">ادخل تشوف أهدافك وتعلّم على اللي خلصته.</p>
     <form id="login-form" class="login-form">
-      <label class="field">
-        <span class="field-label">الإيميل</span>
-        <input id="email" type="email" inputmode="email" autocomplete="username" dir="ltr" required>
-      </label>
-      <label class="field">
-        <span class="field-label">الباسورد</span>
-        <input id="password" type="password" autocomplete="current-password" dir="ltr" required>
-      </label>
+      <input id="email" type="email" inputmode="email" autocomplete="username" placeholder="الإيميل" dir="ltr" required>
+      <input id="password" type="password" autocomplete="current-password" placeholder="الباسورد" dir="ltr" required>
       <button type="submit" class="btn-primary">دخول</button>
       <p id="login-error" class="error" hidden></p>
     </form>
@@ -37,57 +31,57 @@
 <div id="app" hidden>
   <header class="app-header">
     <div class="wrap">
-      <p class="kicker">متابعة شهرية</p>
       <div class="month-nav">
         <button type="button" id="prev-month" class="month-step" aria-label="الشهر السابق">›</button>
-        <h1 id="month-label" class="month-title">—</h1>
+        <span id="month-label" class="month-title">—</span>
         <button type="button" id="next-month" class="month-step" aria-label="الشهر التالي">‹</button>
       </div>
+      <p id="month-hint" class="month-hint"></p>
     </div>
   </header>
 
   <main class="wrap">
-    <section class="section">
-      <div class="section-head">
-        <h2>أهداف الشهر</h2>
-        <p class="section-hint">اكتب الهدف، وتحته إزاي تعرف إنك وصلت. علّم عليه لما يخلص.</p>
+    <section id="composer" class="composer">
+      <div id="hero" class="hero">
+        <svg class="illo" viewBox="0 0 140 100" fill="none" aria-hidden="true">
+          <circle cx="99" cy="28" r="21" fill="#fbe8cd"/>
+          <circle cx="99" cy="28" r="11.5" fill="#e08a2b"/>
+          <path d="M22 84h96" stroke="#f0e3cd" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M58 84V60" stroke="#2f9e8f" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M58 66c-13 0-17.5-8.5-17.5-17 11 0 17.5 6.5 17.5 17Z" fill="#a9dcd3"/>
+          <path d="M58 71c13 0 19-8.5 19-19-11.5 0-19 8.5-19 19Z" fill="#2f9e8f"/>
+        </svg>
+        <h2 class="hero-title">إيه أول حاجة نفسك تعملها؟</h2>
+        <p class="hero-sub">سطر واحد بس. تقدر تعدّله بعدين.</p>
       </div>
-      <div id="goals" class="goals">
-        <div class="skeleton" aria-hidden="true">
-          <div class="sk-row"></div>
-          <div class="sk-row"></div>
-          <div class="sk-row"></div>
-        </div>
-      </div>
-      <form id="goal-form" class="goal-form" hidden>
-        <p class="form-kicker">هدف جديد</p>
-        <input id="goal-title" placeholder="الهدف" autocomplete="off" aria-label="الهدف">
-        <input id="goal-measure" placeholder="إزاي تعرف إنك وصلت؟ (اختياري)" autocomplete="off" aria-label="إزاي تعرف إنك وصلت">
-        <div class="goal-form-actions">
-          <button type="submit" class="btn-primary">حفظ الهدف</button>
-          <button type="button" id="cancel-goal" class="btn-quiet">إلغاء</button>
-        </div>
+
+      <div id="chips" class="chips" aria-label="اقتراحات"></div>
+
+      <form id="goal-form" class="add-row">
+        <input id="goal-title" type="text" placeholder="هدفك الشهر ده…" autocomplete="off" aria-label="هدف جديد">
+        <button type="submit" class="btn-add" aria-label="أضف الهدف">أضف</button>
       </form>
     </section>
 
-    <section class="section">
-      <div class="section-head">
-        <h2>مراجعة آخر الشهر</h2>
-        <p class="section-hint">جاوب على الأسئلة دي آخر الشهر. تقدر تعدّل الصياغة أو تضيف غيرها.</p>
+    <section id="goals" class="goals" aria-live="polite">
+      <div class="skeleton" aria-hidden="true">
+        <div class="sk-card"></div>
+        <div class="sk-card"></div>
       </div>
-      <div id="reviews" class="reviews"></div>
+    </section>
+
+    <section id="review-section" class="review-section" hidden>
+      <button type="button" id="review-toggle" class="review-link" aria-expanded="false">
+        <span>مراجعة آخر الشهر</span>
+        <span class="chev" aria-hidden="true">›</span>
+      </button>
+      <div id="reviews" class="reviews" hidden></div>
     </section>
 
     <p id="status" class="status" aria-live="polite"></p>
   </main>
-
-  <div class="dock">
-    <div class="wrap">
-      <button type="button" id="add-goal" class="btn-dock">+ هدف جديد</button>
-    </div>
-  </div>
 </div>
 
-<script type="module" src="app.js?v=4"></script>
+<script type="module" src="app.js?v=5"></script>
 </body>
 </html>
