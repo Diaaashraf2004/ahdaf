@@ -99,3 +99,5 @@ table.grid td.name{font-weight:500;cursor:pointer}
 .card-block.done .card-title{color:var(--muted);text-decoration:line-through}
 .card-title{font-size:14px;line-height:1.4}
 .card-meta{font-size:11.5px;color:var(--muted);margin-top:2px}
+
+.grid td button.empty{color:#c4c3bf}
