@@ -1010,6 +1010,11 @@ async function loadPrayerLog() {
   prayerLog = data || [];
 }
 
+function historyStart(today) {
+  const days = prayerLog.map((row) => row.day).filter(Boolean).sort();
+  return days.length ? days[0] : today;
+}
+
 function stateFor(prayer, dayValue, times, now) {
   const clock = parseClock(times[prayer.key]);
   if (!clock) return { state: 'pending' };
@@ -1105,6 +1110,7 @@ async function renderPrayerPage() {
     const day = new Date();
     day.setDate(day.getDate() - offset);
     const key = dayKey(day);
+    if (key < historyStart(today)) continue;
     const dayTimes = offset === 1 ? await fetchTimesFor(day) : null;
     if (!dayTimes) continue;
     for (const prayer of PRAYERS) {
@@ -1143,6 +1149,7 @@ async function renderPrayerPage() {
     const day = new Date();
     day.setDate(day.getDate() - offset);
     const key = dayKey(day);
+    if (key < historyStart(today)) break;
     const dayTimes = offset === 0 ? times : await fetchTimesFor(day);
     if (!dayTimes) continue;
     let perfect = true;
@@ -1154,7 +1161,7 @@ async function renderPrayerPage() {
     }
     if (perfect) {
       if (offset === streak) streak += 1;
-    } else if (bad > 0) {
+    } else if (bad > 0 && offset > 0) {
       slips.push({ key, bad });
     }
   }
@@ -1181,7 +1188,7 @@ async function renderPrayerPage() {
     text.textContent = `«${quote.t}»`;
     const src = document.createElement('p');
     src.className = 'qsrc';
-    src.textContent = `${quote.s} — الصلاة مش حاجة تتأجل لبكرة`;
+    src.textContent = quote.s;
     box.append(text, src);
     prayerPageEl.append(box);
   }
