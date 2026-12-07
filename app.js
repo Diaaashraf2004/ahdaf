@@ -34,6 +34,17 @@ const QUOTES = [
   { t: 'ما ضاع يوم لم تزد فيه خيرًا، ولا ربح يوم لم تنقص فيه شرًّا.', s: 'من أقوال السلف' },
 ];
 
+const PRAYERS = [
+  { key: 'fajr', name: 'الفجر' },
+  { key: 'dhuhr', name: 'الظهر' },
+  { key: 'asr', name: 'العصر' },
+  { key: 'maghrib', name: 'المغرب' },
+  { key: 'isha', name: 'العشاء' },
+];
+const TANTA = { lat: 30.7865, lon: 31.0004 };
+const ONTIME_MINUTES = 10;
+const VAPID_PUBLIC = 'BMWaa3l4E_0lqurTqJSKfS7HiuQva6Cxya5IthVHmzqJRWOKO1imY8J6qlCdWDmPdORyBoFmuZvouHrMBQWWMtM';
+
 const AR_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
 const arNum = (value) => String(value).replace(/\d/g, (digit) => AR_DIGITS[Number(digit)]);
 
@@ -42,6 +53,7 @@ const loginEl = $('login');
 const appEl = $('app');
 const homeEl = $('home');
 const goalPageEl = $('goal-page');
+const prayerPageEl = $('prayer-page');
 const goalsEl = $('goals');
 const reviewsEl = $('reviews');
 const reviewSection = $('review-section');
@@ -227,7 +239,20 @@ function goalIdFromHash() {
   return match ? match[1] : null;
 }
 
+function isPrayerRoute() {
+  return (location.hash || '') === '#/prayer';
+}
+
 function render() {
+  if (isPrayerRoute()) {
+    homeEl.hidden = true;
+    goalPageEl.hidden = true;
+    prayerPageEl.hidden = false;
+    renderPrayerPage();
+    return;
+  }
+
+  prayerPageEl.hidden = true;
   const goalId = goalIdFromHash();
   const goal = goalId ? goals.find((item) => item.id === goalId) : null;
 
@@ -264,7 +289,7 @@ function renderWeek(filled) {
     .filter((row) => row.question.trim().startsWith(WEEKLY_PREFIX) && (row.answer || '').trim())
     .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
 
-  if (!isCurrent) {
+  if (!isCurrent || !filled) {
     weekEl.hidden = true;
     weekEl.textContent = '';
     monthHeading.hidden = !filled;
@@ -882,6 +907,376 @@ $('next-month').addEventListener('click', () => {
 });
 
 window.addEventListener('hashchange', () => render());
+
+
+/* ---------- prayer ---------- */
+
+const PRAYER_QUOTES = [
+  { t: 'سُئل النبي ﷺ: أي العمل أفضل؟ قال: الصلاة على وقتها.', s: 'متفق عليه' },
+  { t: 'إن الصلاة كانت على المؤمنين كتابًا موقوتًا.', s: 'النساء ١٠٣' },
+  { t: 'أول ما يحاسب به العبد يوم القيامة الصلاة.', s: 'رواه الترمذي والنسائي' },
+  { t: 'من حافظ عليها كانت له نورًا وبرهانًا.', s: 'رواه أحمد' },
+];
+
+let prayerLog = [];
+let prayerTimes = null;
+let prayerTimesDay = null;
+
+function dayKey(date) { return ymd(date); }
+
+function parseClock(value) {
+  const match = String(value || '').match(/(\d{1,2}):(\d{2})/);
+  if (!match) return null;
+  return { h: Number(match[1]), m: Number(match[2]) };
+}
+
+function adhanAt(dayKeyValue, clock) {
+  const [year, month, day] = dayKeyValue.split('-').map(Number);
+  return new Date(year, month - 1, day, clock.h, clock.m, 0, 0);
+}
+
+function clockLabel(clock) {
+  const hour12 = clock.h % 12 === 0 ? 12 : clock.h % 12;
+  const suffix = clock.h < 12 ? 'ص' : 'م';
+  return `${arNum(hour12)}:${arNum(String(clock.m).padStart(2, '0'))} ${suffix}`;
+}
+
+const monthTimesCache = new Map();
+
+async function ensureMonthTimes(year, monthNumber) {
+  const monthKey = `${year}-${String(monthNumber).padStart(2, '0')}`;
+  if (monthTimesCache.has(monthKey)) return monthTimesCache.get(monthKey);
+
+  const stored = localStorage.getItem(`ahdaf-times-${monthKey}`);
+  if (stored) {
+    try {
+      const map = JSON.parse(stored);
+      monthTimesCache.set(monthKey, map);
+      return map;
+    } catch (_error) { /* ignore */ }
+  }
+
+  const url = `https://api.aladhan.com/v1/calendar/${year}/${monthNumber}?latitude=${TANTA.lat}&longitude=${TANTA.lon}&method=5`;
+  let payload = null;
+  try {
+    const response = await fetch(url);
+    payload = await response.json();
+  } catch (_error) {
+    payload = null;
+  }
+  const days = payload && payload.data ? payload.data : null;
+  if (!days) return null;
+
+  const map = {};
+  const rows = [];
+  for (const entry of days) {
+    const timings = entry.timings || {};
+    const key = `${entry.date.gregorian.year}-${String(entry.date.gregorian.month.number).padStart(2, '0')}-${String(entry.date.gregorian.day).padStart(2, '0')}`;
+    map[key] = {
+      fajr: timings.Fajr,
+      dhuhr: timings.Dhuhr,
+      asr: timings.Asr,
+      maghrib: timings.Maghrib,
+      isha: timings.Isha,
+    };
+    rows.push({ day: key, city: 'Tanta', times: map[key] });
+  }
+
+  monthTimesCache.set(monthKey, map);
+  localStorage.setItem(`ahdaf-times-${monthKey}`, JSON.stringify(map));
+  if (user && rows.length) {
+    await supabase.from('prayer_times').upsert(rows, { onConflict: 'day,city' });
+  }
+  return map;
+}
+
+async function fetchTimesFor(day) {
+  const map = await ensureMonthTimes(day.getFullYear(), day.getMonth() + 1);
+  if (!map) return null;
+  const key = dayKey(day);
+  if (map[key]) return map[key];
+  const previous = await ensureMonthTimes(day.getFullYear(), day.getMonth());
+  return previous ? previous[key] || null : null;
+}
+
+async function loadPrayerLog() {
+  const since = new Date();
+  since.setDate(since.getDate() - 20);
+  const { data } = await supabase
+    .from('prayer_log')
+    .select('*')
+    .gte('day', dayKey(since))
+    .order('day', { ascending: false });
+  prayerLog = data || [];
+}
+
+function stateFor(prayer, dayValue, times, now) {
+  const clock = parseClock(times[prayer.key]);
+  if (!clock) return { state: 'pending' };
+  const at = adhanAt(dayValue, clock);
+  const entry = prayerLog.find((row) => row.day === dayValue && row.prayer === prayer.key);
+  if (entry) {
+    const minutes = (new Date(entry.confirmed_at).getTime() - at.getTime()) / 60000;
+    return { state: minutes <= ONTIME_MINUTES ? 'ontime' : 'late', clock, at, entry };
+  }
+  if (now.getTime() > at.getTime() + ONTIME_MINUTES * 60000) return { state: 'missed', clock, at };
+  return { state: 'pending', clock, at };
+}
+
+async function confirmPrayer(prayer, dayValue) {
+  const { data, error } = await supabase.from('prayer_log')
+    .insert({ user_id: user.id, day: dayValue, prayer: prayer.key, confirmed_at: new Date().toISOString() })
+    .select()
+    .single();
+  if (error) { console.error(error); showStatus('مش اتحفظت'); return; }
+  prayerLog.push(data);
+  showStatus('اتسجلت');
+  render();
+}
+
+async function renderPrayerPage() {
+  prayerPageEl.textContent = '';
+  const now = new Date();
+  const today = dayKey(now);
+
+  const head = document.createElement('div');
+  head.className = 'pr-head';
+  const back = document.createElement('button');
+  back.type = 'button';
+  back.className = 'gp-back';
+  back.textContent = 'رجوع';
+  back.addEventListener('click', () => { location.hash = '#/'; });
+  const title = document.createElement('h2');
+  title.className = 'pr-title';
+  title.textContent = 'الصلوات';
+  const date = document.createElement('span');
+  date.className = 'pr-date';
+  date.textContent = shortDate(now.toISOString());
+  head.append(title, date, back);
+  prayerPageEl.append(head);
+
+  prayerPageEl.append(await pushCard());
+
+  const times = await fetchTimesFor(now);
+  if (!times) {
+    prayerPageEl.append(emptyLine('مش عارف أجيب مواعيد الصلاة دلوقتي. جرّب تحدّث الصفحة.'));
+    return;
+  }
+  await loadPrayerLog();
+
+  const card = document.createElement('div');
+  card.className = 'card pr-list';
+
+  let slipped = false;
+  for (const prayer of PRAYERS) {
+    const info = stateFor(prayer, today, times, now);
+    if (info.state === 'late' || info.state === 'missed') slipped = true;
+
+    const row = document.createElement('div');
+    row.className = 'pr-row';
+
+    const name = document.createElement('span');
+    name.className = 'pr-name';
+    name.textContent = prayer.name;
+
+    const time = document.createElement('span');
+    time.className = 'pr-time';
+    time.textContent = info.clock ? clockLabel(info.clock) : '';
+
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = `pr-state ${info.state}`;
+    chip.textContent = info.state === 'ontime' ? 'في وقتها'
+      : info.state === 'late' ? 'متأخرة'
+      : info.state === 'missed' ? 'فايتة'
+      : 'لسه';
+    if (info.state === 'pending' || info.state === 'missed') {
+      chip.addEventListener('click', () => confirmPrayer(prayer, today));
+    }
+
+    row.append(chip, time, name);
+    card.append(row);
+  }
+  prayerPageEl.append(card);
+
+  /* اللي عليك */
+  const owed = [];
+  for (let offset = 1; offset <= 7; offset += 1) {
+    const day = new Date();
+    day.setDate(day.getDate() - offset);
+    const key = dayKey(day);
+    const dayTimes = offset === 1 ? await fetchTimesFor(day) : null;
+    if (!dayTimes) continue;
+    for (const prayer of PRAYERS) {
+      const info = stateFor(prayer, key, dayTimes, now);
+      if (info.state === 'missed') owed.push({ prayer, key });
+    }
+  }
+
+  const owedCard = document.createElement('div');
+  owedCard.className = 'card pr-owed';
+  const owedLabel = document.createElement('p');
+  owedLabel.className = 'glabel';
+  const owedDot = document.createElement('span');
+  owedDot.className = 'gdot';
+  const owedText = document.createElement('span');
+  owedText.textContent = 'اللي عليك';
+  owedLabel.append(owedDot, owedText);
+  const owedBody = document.createElement('p');
+  owedBody.textContent = owed.length
+    ? owed.slice(0, 8).map((item) => `${item.prayer.name} ${shortDate(item.key)}`).join(' · ')
+    : 'مفيش صلوات فايتة في آخر أسبوع.';
+  owedCard.append(owedLabel, owedBody);
+  prayerPageEl.append(owedCard);
+
+  /* الانتظام */
+  const historyCard = document.createElement('div');
+  historyCard.className = 'card pr-history';
+  const streakLabel = document.createElement('div');
+  streakLabel.className = 'pr-streak';
+  const streakNumber = document.createElement('b');
+  const streakText = document.createElement('span');
+
+  let streak = 0;
+  const slips = [];
+  for (let offset = 0; offset < 14; offset += 1) {
+    const day = new Date();
+    day.setDate(day.getDate() - offset);
+    const key = dayKey(day);
+    const dayTimes = offset === 0 ? times : await fetchTimesFor(day);
+    if (!dayTimes) continue;
+    let perfect = true;
+    let bad = 0;
+    for (const prayer of PRAYERS) {
+      const info = stateFor(prayer, key, dayTimes, now);
+      if (info.state === 'pending') { perfect = false; continue; }
+      if (info.state !== 'ontime') { perfect = false; bad += 1; }
+    }
+    if (perfect) {
+      if (offset === streak) streak += 1;
+    } else if (bad > 0) {
+      slips.push({ key, bad });
+    }
+  }
+
+  streakNumber.textContent = `${arNum(streak)} ${streak === 1 ? 'يوم' : 'أيام'}`;
+  streakText.textContent = 'ورا بعض كلها في وقتها';
+  streakLabel.append(streakNumber, streakText);
+
+  const slipText = document.createElement('p');
+  slipText.className = 'pr-slip';
+  slipText.textContent = slips.length
+    ? `أيام زلّت: ${slips.slice(0, 6).map((item) => `${shortDate(item.key)} (${arNum(item.bad)})`).join(' · ')}`
+    : 'مفيش أيام زلّت في آخر أسبوعين.';
+
+  historyCard.append(streakLabel, slipText);
+  prayerPageEl.append(historyCard);
+
+  if (slipped) {
+    const quote = PRAYER_QUOTES[(now.getDate() + quoteSeed) % PRAYER_QUOTES.length];
+    const box = document.createElement('div');
+    box.className = 'card quote-card';
+    const text = document.createElement('p');
+    text.className = 'qtext';
+    text.textContent = `«${quote.t}»`;
+    const src = document.createElement('p');
+    src.className = 'qsrc';
+    src.textContent = `${quote.s} — الصلاة مش حاجة تتأجل لبكرة`;
+    box.append(text, src);
+    prayerPageEl.append(box);
+  }
+}
+
+$('prayer-link').addEventListener('click', () => { location.hash = '#/prayer'; });
+
+
+/* ---------- push ---------- */
+
+function isStandalone() {
+  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+}
+
+function urlBase64ToUint8Array(base64String) {
+  const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+  const raw = atob(base64);
+  const output = new Uint8Array(raw.length);
+  for (let index = 0; index < raw.length; index += 1) output[index] = raw.charCodeAt(index);
+  return output;
+}
+
+async function currentSubscription() {
+  if (!('serviceWorker' in navigator)) return null;
+  const registration = await navigator.serviceWorker.ready;
+  return registration.pushManager.getSubscription();
+}
+
+async function enableNotifications() {
+  if (!('Notification' in window) || !('serviceWorker' in navigator)) {
+    showStatus('المتصفح ده مش بيدعم التنبيهات');
+    return;
+  }
+  const permission = await Notification.requestPermission();
+  if (permission !== 'granted') { showStatus('التنبيهات مقفولة'); return; }
+
+  const registration = await navigator.serviceWorker.ready;
+  const existing = await registration.pushManager.getSubscription();
+  const subscription = existing || await registration.pushManager.subscribe({
+    userVisibleOnly: true,
+    applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC),
+  });
+
+  const json = subscription.toJSON();
+  const { error } = await supabase.from('push_subscriptions').upsert({
+    user_id: user.id,
+    endpoint: json.endpoint,
+    p256dh: json.keys.p256dh,
+    auth: json.keys.auth,
+    user_agent: navigator.userAgent,
+  }, { onConflict: 'endpoint' });
+  if (error) { console.error(error); showStatus('المشترك مش اتحفظ'); return; }
+  showStatus('التنبيهات شغالة');
+  render();
+}
+
+async function pushCard() {
+  const card = document.createElement('div');
+  card.className = 'card pr-push';
+
+  const text = document.createElement('p');
+  text.className = 'pr-push-text';
+
+  const standalone = isStandalone();
+  const supported = 'Notification' in window && 'serviceWorker' in navigator;
+
+  if (!standalone) {
+    text.textContent = 'عشان التنبيهات توصل، افتح التطبيق من الأيقونة على الشاشة الرئيسية: زرار المشاركة في سفاري، وبعدين «إضافة إلى الشاشة الرئيسية».';
+    card.append(text);
+    return card;
+  }
+
+  if (!supported) {
+    text.textContent = 'المتصفح ده مش بيدعم التنبيهات.';
+    card.append(text);
+    return card;
+  }
+
+  const subscription = await currentSubscription();
+  if (subscription && Notification.permission === 'granted') {
+    text.textContent = 'التنبيهات شغالة على الجهاز ده.';
+    card.append(text);
+    return card;
+  }
+
+  text.textContent = 'فعّل التنبيهات، وأنا أنبهك قبل كل صلاة وبعدها لو لسه مسجلتهاش.';
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'btn-primary pr-push-btn';
+  button.textContent = 'شغّل التنبيهات';
+  button.addEventListener('click', enableNotifications);
+  card.append(text, button);
+  return card;
+}
 
 /* ---------- start ---------- */
 
