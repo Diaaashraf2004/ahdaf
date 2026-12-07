@@ -888,4 +888,10 @@ window.addEventListener('hashchange', () => render());
 const saved = localStorage.getItem('ahdaf-month');
 if (saved && /^\d{4}-\d{2}$/.test(saved)) ym = saved;
 
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
 boot();
