@@ -244,6 +244,9 @@ function isPrayerRoute() {
 }
 
 function render() {
+  const prayerLink = $('prayer-link');
+  if (prayerLink) prayerLink.style.display = isPrayerRoute() ? 'none' : '';
+
   if (isPrayerRoute()) {
     homeEl.hidden = true;
     goalPageEl.hidden = true;
