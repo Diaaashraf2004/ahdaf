@@ -379,13 +379,29 @@ input.goal-measure:focus { outline: none; }
 /* ---------- empty / loading ---------- */
 
 .empty {
-  margin: 0;
-  padding: 26px 0 22px;
-  border-top: 1px solid var(--line);
+  margin: 2px 0 6px;
+  padding: 36px 24px 34px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+  text-align: center;
   font-family: var(--serif);
-  font-size: 17px;
-  line-height: 1.7;
   color: var(--ink-2);
+}
+
+.empty strong {
+  display: block;
+  font-size: 19px;
+  line-height: 1.5;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 9px;
+}
+
+.empty span {
+  display: block;
+  font-size: 15px;
+  line-height: 1.85;
 }
 
 .skeleton { padding-top: 4px; }
