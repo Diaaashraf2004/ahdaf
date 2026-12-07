@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fbf7f0">
+<title>أهداف · نسخة ٢ — سطر واحد</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="أهدافي">
+<style>
+/* shared structure for the three design directions */
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{min-height:100vh;font-size:16px;line-height:1.55;text-rendering:optimizeLegibility;-webkit-text-size-adjust:100%}
+img,svg{max-width:100%}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+input{font:inherit}
+p{margin:0}
+.wrap{width:100%;max-width:560px;margin:0 auto;padding:0 16px}
+[hidden]{display:none !important}
+
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 18px}
+.login-card{width:100%;max-width:400px}
+.brand{margin:0 0 6px;font-size:13px}
+.login-title{margin:0 0 8px;font-size:26px;line-height:1.25}
+.lede{margin:0 0 22px;font-size:15px}
+.login-form{display:flex;flex-direction:column;gap:10px}
+.login-form input{width:100%;padding:14px;border-radius:12px;border:1px solid transparent;text-align:left}
+.btn-primary{width:100%;padding:14px 18px;border-radius:12px;font-weight:600;font-size:16px}
+.error{margin:6px 0 0;font-size:13.5px}
+
+.app-header{position:sticky;top:0;z-index:20}
+.month-nav{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.month-step{width:38px;height:38px;display:grid;place-items:center;font-size:19px;border-radius:999px}
+.month-title{flex:1;text-align:center;font-size:17px}
+.month-hint{margin:6px 0 0;text-align:center;font-size:12.5px;min-height:16px}
+.hdr-row{display:flex;justify-content:flex-start;gap:8px;margin:8px 0 0}
+.hdr-link{padding:7px 14px;border-radius:999px;font-size:13px;font-weight:600}
+
+.composer{margin:18px 0 8px}
+.hero{text-align:center;padding:8px 0 16px}
+.illo{width:118px;height:auto;margin:0 auto 10px;display:block}
+.hero-title{margin:0 0 6px;font-size:20px;line-height:1.35}
+.hero-sub{margin:0;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 16px}
+.chip{padding:8px 14px;border-radius:999px;font-size:13.5px;white-space:nowrap}
+.add-row{display:flex;gap:8px;align-items:center}
+.add-row input{flex:1;padding:13px 14px;border-radius:12px;border:1px solid transparent;min-width:0}
+.btn-add{padding:13px 20px;border-radius:12px;font-weight:600;font-size:15px;white-space:nowrap}
+
+.block-title{margin:22px 0 10px;font-size:16px}
+.goals{display:flex;flex-direction:column;gap:10px}
+.card{border-radius:16px}
+.card.goal{display:flex;align-items:center;gap:12px;padding:14px 15px}
+.goal-top{display:flex;align-items:center}
+.check{appearance:none;-webkit-appearance:none;width:22px;height:22px;border-radius:50%;margin:0;flex:0 0 auto;position:relative;cursor:pointer}
+.check:checked::after{content:'';position:absolute;inset:0;margin:auto;width:8px;height:8px;border-radius:50%}
+.goal-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.goal-link{padding:0;text-align:right;font-size:16px;font-weight:600;line-height:1.35;background:none;border:0;overflow-wrap:anywhere}
+.goal.done .goal-link{text-decoration:line-through;opacity:.55}
+.goal-meta{font-size:12.5px}
+.goal-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.plus{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:20px;line-height:1}
+.remove{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:16px}
+
+.week-block{margin:14px 0 4px}
+.card.week{padding:14px 15px}
+.week-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
+.week-label{font-size:13px}
+.week-range{font-size:12px}
+.week-target{font-size:12.5px;margin-bottom:8px}
+.wgroup{margin-top:10px}
+.wrow{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:6px 0}
+.what{font-size:14px}
+.when{font-size:12px}
+.wempty{font-size:13px;padding:6px 0}
+.review-section{margin:18px 0 0}
+.review-link{display:flex;width:100%;align-items:center;justify-content:space-between;padding:14px 15px;border-radius:14px;font-size:14.5px}
+.chev{font-size:16px}
+.reviews{margin-top:10px;display:flex;flex-direction:column;gap:10px}
+.card.review{padding:14px 15px;font-size:14px;line-height:1.6}
+
+.goal-page{padding-bottom:40px}
+.gp-top{display:flex;flex-direction:column;gap:6px;margin:18px 0 14px}
+.gp-back{align-self:flex-start;padding:7px 13px;border-radius:999px;font-size:13px}
+.gp-title{margin:0;font-size:24px;line-height:1.3}
+.gp-sub{margin:0;font-size:13px}
+.gp-stats{display:flex;align-items:center;gap:12px;margin:0 0 14px}
+.gp-count{font-size:22px;font-weight:700;white-space:nowrap}
+.gp-bar{flex:1;height:8px;border-radius:999px;overflow:hidden}
+.gp-bar span{display:block;height:100%;border-radius:999px}
+.card.gp-card{padding:14px 15px;margin-bottom:12px}
+.glabel{display:flex;align-items:center;gap:7px;font-size:12.5px;margin:0 0 10px}
+.gdot{width:7px;height:7px;border-radius:50%;display:inline-block}
+.steps{display:flex;flex-direction:column;gap:8px}
+.step{display:flex;align-items:center;gap:10px;padding:8px 0}
+.step-input{flex:1;border:0;background:none;padding:6px 0;font-size:14.5px;min-width:0}
+.targets{display:flex;flex-direction:column;gap:8px}
+.target-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0}
+.target-label{font-size:14.5px}
+.tpill{font-size:13px;padding:5px 11px;border-radius:999px;white-space:nowrap}
+
+.pr-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:16px 0 12px;flex-wrap:wrap}
+.pr-title{margin:0;font-size:22px}
+.pr-date{font-size:12.5px}
+.pr-list{padding:4px 15px}
+.pr-row{display:flex;align-items:center;gap:10px;padding:12px 0}
+.pr-name{flex:1;font-size:15.5px;font-weight:600;text-align:right}
+.pr-time{font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pr-state{font-size:12px;padding:5px 12px;border-radius:999px;white-space:nowrap}
+.card.pr-owed,.card.pr-history,.card.pr-push,.quote-card{padding:14px 15px;margin-bottom:10px}
+.pr-streak{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}
+.pr-streak b{font-size:20px}
+.pr-slip{font-size:13px;line-height:1.6}
+.pr-push-text{font-size:13px;line-height:1.65;margin:0}
+.qtext{font-size:15.5px;line-height:1.7;margin:0 0 6px}
+.qsrc{font-size:12.5px;margin:0}
+.status{min-height:18px;margin:14px 0 0;font-size:12.5px;text-align:center}
+
+.skeleton{display:flex;flex-direction:column;gap:10px}
+.sk-card{height:66px;border-radius:16px}
+
+/* calendar (v3) */
+.cal{margin:6px 0 14px}
+.cal-head{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:6px}
+.cal-head span{text-align:center;font-size:11.5px;opacity:.65}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal-cell{position:relative;aspect-ratio:1/1;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:14px;font-variant-numeric:tabular-nums}
+.cal-cell.blank{background:transparent;pointer-events:none}
+.cal-cell .dot{position:absolute;bottom:7px;left:50%;transform:translateX(-50%);width:5px;height:5px;border-radius:50%}
+.cal-cell.today{outline:2px solid currentColor}
+.sheet{position:fixed;inset:auto 0 0 0;z-index:40;max-height:82vh;overflow:auto;padding:18px 18px 26px;border-radius:24px 24px 0 0;transform:translateY(0);transition:transform .22s ease}
+.sheet[hidden]{display:none !important}
+.sheet-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.sheet-title{margin:0;font-size:19px}
+.sheet-close{font-size:20px;width:34px;height:34px;border-radius:50%}
+.sheet-backdrop{position:fixed;inset:0;z-index:30;background:rgba(20,15,35,.35)}
+.sheet-row{display:flex;align-items:center;gap:10px;padding:11px 0}
+
+/* variant badge */
+.vbadge{position:fixed;bottom:12px;left:12px;z-index:60;font-size:11.5px;padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.9);color:#6b6154;box-shadow:0 4px 14px rgba(0,0,0,.10);font-family:"IBM Plex Sans Arabic",system-ui,sans-serif}
+
+/* ٢ — تحريري: كريمي وحبر، خطوط كبيرة، مسافات تعمل الشغل */
+:root{
+  --bg:#fbf7f0;--ink:#17130e;--ink2:#6b6154;--line:#ded3c2;--accent:#a8431f;
+  --ok:#2f6b3f;--warn:#8a5a12;--bad:#9c2f22;
+}
+body{background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;font-size:16px;line-height:1.65}
+.brand,.login-title,.hero-title,.month-title,.gp-title,.pr-title,.goal-link,.block-title,.pr-streak b,.gp-count,.week-label{font-family:Cairo,"IBM Plex Sans Arabic",sans-serif;font-weight:800}
+.wrap{max-width:600px;padding:0 20px}
+
+/* login */
+.login{background:var(--bg);align-items:flex-start;padding:64px 20px 40px}
+.login-card{max-width:420px}
+.brand{color:var(--accent);font-size:12.5px;font-weight:700;letter-spacing:0;margin-bottom:18px}
+.login-title{font-size:34px;line-height:1.15;margin-bottom:12px}
+.lede{color:var(--ink2);font-size:15px;max-width:30ch;margin-bottom:34px}
+.login-form{gap:22px}
+.login-form input{background:transparent;border:0;border-bottom:1px solid var(--ink);border-radius:0;padding:6px 0 10px;font-size:16px}
+.login-form input::placeholder{color:var(--ink2)}
+.login-form input:focus{outline:none;border-bottom-width:2px}
+.btn-primary{background:var(--ink);color:var(--bg);border-radius:0;padding:16px;font-family:Cairo,sans-serif;font-weight:700;font-size:15.5px;margin-top:6px}
+.error{color:var(--bad)}
+
+/* header */
+.app-header{background:var(--bg);border-bottom:1px solid var(--ink);padding:10px 0 0}
+.month-nav{justify-content:flex-start;gap:12px;align-items:flex-end}
+.month-title{flex:0 0 auto;font-size:30px;line-height:1.1;order:1}
+.month-step{width:26px;height:26px;font-size:16px;color:var(--ink2);order:2}
+.month-hint{text-align:right;color:var(--ink2);font-size:12px;margin:4px 0 12px;font-family:"IBM Plex Sans Arabic",sans-serif}
+.hdr-row{margin:0 0 10px}
+.hdr-link{border:1px solid var(--ink);border-radius:0;color:var(--ink);font-size:12.5px;font-weight:600;padding:6px 12px;background:transparent}
+
+/* composer */
+.composer{margin:26px 0 10px}
+.hero{text-align:right;padding:0 0 18px;border-bottom:1px solid var(--line)}
+.illo{display:none}
+.hero-title{font-size:27px;line-height:1.3;margin-bottom:8px}
+.hero-sub{color:var(--ink2);font-size:14px}
+.chips{justify-content:flex-start;gap:0;margin:16px 0 22px;flex-wrap:wrap}
+.chip{border:0;border-bottom:1px solid var(--line);border-radius:0;padding:4px 0;margin-left:18px;font-size:13.5px;color:var(--ink2)}
+.chip:active{color:var(--accent);border-color:var(--accent)}
+.add-row{gap:0;border-bottom:1.5px solid var(--ink);padding-bottom:8px}
+.add-row input{background:transparent;border:0;border-radius:0;padding:6px 0;font-size:17px}
+.add-row input:focus{outline:none}
+.btn-add{background:var(--ink);color:var(--bg);border-radius:0;font-family:Cairo,sans-serif;font-weight:700;font-size:14px;padding:9px 18px}
+
+/* lists */
+.block-title{font-size:12px;color:var(--ink2);margin:30px 0 4px;font-family:"IBM Plex Sans Arabic",sans-serif;font-weight:600}
+.goals{gap:0;border-top:1px solid var(--ink)}
+.card.goal{border-radius:0;border-top:0;border-bottom:1px solid var(--line);background:transparent;padding:18px 0;gap:14px;align-items:flex-start}
+.check{border:1.5px solid var(--ink2);border-radius:2px;width:20px;height:20px;background:transparent;margin-top:4px}
+.check:checked{background:var(--ink);border-color:var(--ink)}
+.check:checked::after{background:var(--bg);width:8px;height:8px;border-radius:0}
+.goal-link{font-size:20px;line-height:1.35;color:var(--ink);text-align:right}
+.goal-meta{color:var(--ink2);font-size:12.5px;margin-top:4px}
+.plus{width:26px;height:26px;border:1px solid var(--ink);border-radius:0;font-size:17px;color:var(--ink);margin-top:2px}
+.remove{color:var(--ink2);width:24px;height:24px}
+
+/* week + review */
+.week-block{margin:22px 0 0}
+.card.week,.card.review,.card.pr-owed,.card.pr-history,.card.pr-push,.quote-card,.card.gp-card{background:transparent;border-radius:0;border-top:1px solid var(--ink);border-bottom:1px solid var(--line);padding:16px 0}
+.week-head{border-bottom:1px solid var(--line);padding-bottom:10px}
+.week-label{font-size:15px}
+.week-range,.week-target,.when,.wempty{color:var(--ink2)}
+.what{font-size:15px}
+.review-link{border-top:1px solid var(--ink);border-bottom:1px solid var(--line);border-radius:0;background:transparent;color:var(--ink);padding:16px 0;font-family:Cairo,sans-serif;font-weight:700;font-size:15px}
+.chev{color:var(--ink2)}
+.card.review{border-top:0;border-bottom:1px solid var(--line);line-height:1.8}
+
+/* goal page */
+.gp-top{gap:10px;margin:26px 0 18px;border-bottom:1px solid var(--ink);padding-bottom:16px}
+.gp-back{border:1px solid var(--ink);border-radius:0;color:var(--ink);font-size:12.5px;padding:5px 11px}
+.gp-title{font-size:31px;line-height:1.2}
+.gp-sub{color:var(--ink2);font-size:13px}
+.gp-stats{gap:16px;border-bottom:1px solid var(--line);padding-bottom:16px}
+.gp-count{font-size:34px;line-height:1}
+.gp-bar{height:3px;border-radius:0;background:var(--line)}
+.gp-bar span{background:var(--ink);border-radius:0}
+.glabel{color:var(--ink2);font-size:11.5px;font-weight:600}
+.gdot{background:var(--accent);border-radius:0;width:6px;height:6px}
+.step{border-bottom:1px solid var(--line);padding:11px 0}
+.step-input{font-size:15px;color:var(--ink)}
+.target-row{border-bottom:1px solid var(--line);padding:12px 0}
+.target-label{font-size:15px}
+.tpill{border:1px solid var(--ink2);border-radius:0;color:var(--ink);font-size:12.5px}
+
+/* prayer */
+.pr-head{border-bottom:1px solid var(--ink);padding-bottom:12px;margin:26px 0 0}
+.pr-title{font-size:30px}
+.pr-date{color:var(--ink2)}
+.pr-list{padding:0}
+.pr-row{border-bottom:1px solid var(--line);padding:14px 0}
+.pr-name{font-size:16px;font-weight:700;font-family:Cairo,sans-serif}
+.pr-time{color:var(--ink2);font-size:14px}
+.pr-state{background:transparent;border:1px solid var(--ink2);border-radius:0;font-size:11.5px;padding:3px 9px;color:var(--ink)}
+.pr-state.ontime{border-color:var(--ok);color:var(--ok)}
+.pr-state.late{border-color:var(--warn);color:var(--warn)}
+.pr-state.missed{border-color:var(--bad);color:var(--bad)}
+.pr-streak b{font-size:24px}
+.pr-slip,.pr-push-text{color:var(--ink2)}
+.qtext{font-family:Cairo,sans-serif;font-weight:600;font-size:17px;line-height:1.8}
+.qsrc{color:var(--ink2);font-size:12.5px}
+.status{color:var(--ink2)}
+.sk-card{background:transparent;border-bottom:1px solid var(--line);border-radius:0;height:70px}
+
+.chip.on{color:var(--accent);border-color:var(--accent);font-weight:600}
+
+</style>
+</head>
+<body class="v2">
+<div class="vbadge">٢ · سطر واحد</div>
+<div id="login" class="login" hidden>
+  <div class="login-card">
+    <p class="brand">أهداف · سطر واحد</p>
+    <h1 class="login-title">ادخل مرة واحدة، وبعدها اكتب سطرك.</h1>
+    <form id="login-form" class="login-form">
+      <input id="email" type="email" inputmode="email" autocomplete="username" placeholder="الإيميل" dir="ltr" required>
+      <input id="password" type="password" autocomplete="current-password" placeholder="الباسورد" dir="ltr" required>
+      <button type="submit" class="btn-primary">دخول</button>
+      <p id="login-error" class="error" hidden></p>
+    </form>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <header class="app-header">
+    <div class="wrap">
+      <div class="month-nav">
+        <button type="button" id="prev" class="month-step" aria-label="الشهر السابق">›</button>
+        <span id="month" class="month-title">—</span>
+        <button type="button" id="next" class="month-step" aria-label="الشهر التالي">‹</button>
+      </div>
+      <p id="hint" class="month-hint"></p>
+      <div class="hdr-row"><button type="button" id="prayer" class="hdr-link">الصلوات</button></div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="home">
+      <form id="line-form" class="add-row">
+        <input id="line" type="text" placeholder="إيه اللي عملته النهاردة؟" autocomplete="off">
+        <button type="submit" class="btn-add">سجّل</button>
+      </form>
+      <div id="chips" class="chips"></div>
+      <h2 class="block-title">النهاردة</h2>
+      <section id="today-list" class="goals"></section>
+      <h2 class="block-title">أهداف الشهر</h2>
+      <section id="goal-list" class="goals"></section>
+    </section>
+
+    <section id="goal-page" class="goal-page" hidden></section>
+    <p id="status" class="status" aria-live="polite"></p>
+  </main>
+</div>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const SUPABASE_URL = 'https://pwgmmqsosiufxwmmonon.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB3Z21tcXNvc2l1Znh3bW1vbm9uIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1OTg1NjYsImV4cCI6MjExMjE3NDU2Nn0.2RdcSCCA7zdM2VYv0G6MWMR7F0rmFu8GsUbp1PQKGrc';
+const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const DAYNAMES = ['الأحد','الاتنين','التلات','الأربع','الخميس','الجمعة','السبت'];
+const AR = '٠١٢٣٤٥٦٧٨٩';
+const arNum = (v) => String(v).replace(/[0-9]/g, (d) => AR[Number(d)]);
+const pad = (n) => String(n).padStart(2, '0');
+const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const NOW = new Date();
+const TODAY = ymd(NOW);
+const YM = `${NOW.getFullYear()}-${pad(NOW.getMonth() + 1)}`;
+const monthTitle = (k) => { const [y, m] = k.split('-').map(Number); return `${MONTHS[m - 1]} ${arNum(y)}`; };
+const dayLabel = (key) => { const [y, m, d] = key.split('-').map(Number); const dt = new Date(y, m - 1, d); return `${arNum(d)} ${MONTHS[m - 1]}`; };
+const $ = (id) => document.getElementById(id);
+function el(tag, cls, text) { const node = document.createElement(tag); if (cls) node.className = cls; if (text != null) node.textContent = text; return node; }
+
+const loginEl = $('login');
+const appEl = $('app');
+
+async function signIn(email, password) {
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  return error;
+}
+
+function wireLogin(onDone) {
+  const form = $('login-form');
+  const err = $('login-error');
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    err.hidden = true;
+    const btn = form.querySelector('button');
+    btn.disabled = true;
+    const error = await signIn($('email').value.trim(), $('password').value);
+    btn.disabled = false;
+    if (error) { err.textContent = 'الإيميل أو الباسورد مش مظبوط.'; err.hidden = false; return; }
+    loginEl.hidden = true; appEl.hidden = false; onDone();
+  });
+}
+
+async function start(onReady) {
+  const { data } = await supabase.auth.getSession();
+  const session = data && data.session;
+  if (session) { loginEl.hidden = true; appEl.hidden = false; onReady(session.user); }
+  else { loginEl.hidden = false; appEl.hidden = true; wireLogin(() => onReady(null)); }
+  supabase.auth.onAuthStateChange((event, next) => {
+    if (event === 'SIGNED_OUT') { loginEl.hidden = false; appEl.hidden = true; }
+  });
+}
+
+async function loadGoals(ymValue) {
+  const { data } = await supabase.from('goals').select('*').eq('ym', ymValue).order('position', { ascending: true }).order('created_at', { ascending: true });
+  return data || [];
+}
+
+async function loadProgress(ymValue) {
+  const { data } = await supabase.from('progress').select('*').eq('ym', ymValue).order('created_at', { ascending: true });
+  return data || [];
+}
+
+async function currentUser() {
+  const { data } = await supabase.auth.getUser();
+  return data && data.user;
+}
+
+async function addProgress(goalId, ymValue, body, day) {
+  const user = await currentUser();
+  if (!user) return null;
+  const row = { user_id: user.id, goal_id: goalId, ym: ymValue, body: body || '' };
+  if (day) row.created_at = new Date(`${day}T12:00:00`).toISOString();
+  const { data, error } = await supabase.from('progress').insert(row).select().single();
+  return error ? null : data;
+}
+
+async function removeProgress(id) {
+  await supabase.from('progress').delete().eq('id', id);
+}
+
+async function addGoal(title, ymValue, position) {
+  const user = await currentUser();
+  if (!user) return null;
+  const { data, error } = await supabase.from('goals').insert({ user_id: user.id, ym: ymValue, title, position: position || 0 }).select().single();
+  return error ? null : data;
+}
+
+async function toggleGoalDone(goal, done) {
+  await supabase.from('goals').update({ done }).eq('id', goal.id);
+}
+
+const dayOf = (row) => (row.created_at || '').slice(0, 10);
+
+/* نسخة ٢ — سطر واحد: تكتب اللي عملته، والصفحات تتبني لوحدها */
+let ym = YM;
+let goals = [];
+let progress = [];
+let picked = null;
+
+start(async () => { await refresh(); });
+
+$('prayer').addEventListener('click', () => { location.href = '../?t=1#/prayer'; });
+$('prev').addEventListener('click', () => shift(-1));
+$('next').addEventListener('click', () => shift(1));
+
+$('line-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const text = $('line').value.trim();
+  if (!text) return;
+  const goal = picked ? goals.find((g) => g.id === picked) : guessGoal(text);
+  let target = goal;
+  if (!target) {
+    target = await addGoal(text, ym, goals.length);
+    if (!target) { $('status').textContent = 'مش اتحفظ، جرّب تاني'; return; }
+    goals = await loadGoals(ym);
+  }
+  const created = await addProgress(target.id, ym, text, ym === YM ? TODAY : null);
+  if (!created) { $('status').textContent = 'مش اتحفظ، جرّب تاني'; return; }
+  $('line').value = '';
+  picked = null;
+  progress = await loadProgress(ym);
+  draw();
+  $('status').textContent = 'اتسجل';
+});
+
+function guessGoal(text) {
+  const words = text.split(/\s+/).filter((w) => w.length > 2);
+  let best = null;
+  let bestScore = 0;
+  goals.forEach((goal) => {
+    const score = words.filter((w) => goal.title.includes(w)).length;
+    if (score > bestScore) { best = goal; bestScore = score; }
+  });
+  return bestScore > 0 ? best : null;
+}
+
+function shift(delta) {
+  const [y, m] = ym.split('-').map(Number);
+  const d = new Date(y, m - 1 + delta, 1);
+  ym = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
+  refresh();
+}
+
+async function refresh() {
+  $('month').textContent = monthTitle(ym);
+  $('hint').textContent = ym === YM ? `النهاردة ${DAYNAMES[NOW.getDay()]} ${arNum(NOW.getDate())} ${MONTHS[NOW.getMonth()]}` : '';
+  goals = await loadGoals(ym);
+  progress = await loadProgress(ym);
+  draw();
+}
+
+function draw() {
+  drawChips();
+  drawToday();
+  drawGoals();
+}
+
+function drawChips() {
+  const box = $('chips');
+  box.textContent = '';
+  goals.forEach((goal) => {
+    const chip = el('button', 'chip' + (picked === goal.id ? ' on' : ''), goal.title);
+    chip.type = 'button';
+    chip.addEventListener('click', () => { picked = picked === goal.id ? null : goal.id; drawChips(); });
+    box.append(chip);
+  });
+}
+
+function drawToday() {
+  const box = $('today-list');
+  box.textContent = '';
+  const rows = progress.filter((row) => dayOf(row) === TODAY).sort((a, b) => (a.created_at < b.created_at ? 1 : -1));
+  if (!rows.length) { box.append(el('p', 'wempty', 'لسه مفيش حاجة مكتوبة النهاردة. سطر واحد فوق وخلاص.')); return; }
+  rows.forEach((row) => {
+    const goal = goals.find((g) => g.id === row.goal_id);
+    const card = el('div', 'card goal');
+    const body = el('div', 'goal-body');
+    const line = el('p', 'goal-link', row.body || '—');
+    const meta = el('span', 'goal-meta', goal ? goal.title : '');
+    body.append(line, meta);
+    const actions = el('div', 'goal-actions');
+    const del = el('button', 'remove', '×');
+    del.type = 'button';
+    del.setAttribute('aria-label', 'امسح السطر');
+    del.addEventListener('click', async () => {
+      await removeProgress(row.id);
+      progress = await loadProgress(ym);
+      draw();
+    });
+    actions.append(del);
+    card.append(body, actions);
+    box.append(card);
+  });
+}
+
+function drawGoals() {
+  const box = $('goal-list');
+  box.textContent = '';
+  if (!goals.length) { box.append(el('p', 'wempty', 'أول سطر تكتبه هو أول هدف.')); return; }
+  goals.forEach((goal) => {
+    const days = new Set(progress.filter((row) => row.goal_id === goal.id).map(dayOf));
+    const card = el('div', 'card goal');
+    const body = el('div', 'goal-body');
+    const link = el('button', 'goal-link', goal.title);
+    link.type = 'button';
+    const meta = el('span', 'goal-meta', `${days.size ? arNum(days.size) + ' أيام' : 'لسه مفيش أيام'}`);
+    body.append(link, meta);
+    const actions = el('div', 'goal-actions');
+    const chev = el('button', 'remove', '›');
+    chev.type = 'button';
+    actions.append(chev);
+    card.append(body, actions);
+    card.addEventListener('click', () => openGoal(goal));
+    box.append(card);
+  });
+}
+
+function openGoal(goal) {
+  $('home').hidden = true;
+  const page = $('goal-page');
+  page.hidden = false;
+  page.textContent = '';
+  const top = el('div', 'gp-top');
+  const back = el('button', 'gp-back', 'رجوع');
+  back.type = 'button';
+  back.addEventListener('click', () => { page.hidden = true; $('home').hidden = false; });
+  top.append(back, el('h2', 'gp-title', goal.title), el('p', 'gp-sub', monthTitle(ym)));
+
+  const rows = progress.filter((row) => row.goal_id === goal.id).sort((a, b) => (a.created_at < b.created_at ? 1 : -1));
+  const card = el('div', 'card gp-card');
+  card.append(el('p', 'glabel', `${arNum(rows.length)} سطر`));
+  if (!rows.length) card.append(el('p', 'wempty', 'لسه مفيش سطور.'));
+  rows.forEach((row) => {
+    const step = el('div', 'step');
+    step.append(el('span', 'step-input', row.body || '—'));
+    step.append(el('span', 'tpill', dayLabel(dayOf(row))));
+    card.append(step);
+  });
+  page.append(top, card);
+}
+
+</script>
+</body>
+</html>
