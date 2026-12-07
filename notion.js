@@ -143,14 +143,6 @@ async function render() {
   renderHome();
 }
 
-function setHead(emoji, title, sub, crumbLabel) {
-  $('crumb-label').textContent = crumbLabel || '';
-  $('emoji').textContent = emoji;
-  $('page-title').textContent = title;
-  const sub = $('page-sub');
-  if (sub) sub.textContent = arguments[2] || '';
-}
-
 function renderHome() {
   $('crumb-label').textContent = 'أهداف الشهر';
   $('emoji').textContent = '📓';
