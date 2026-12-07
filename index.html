@@ -3,57 +3,89 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f4efec">
+<meta name="theme-color" content="#fbf7ef">
 <title>أهداف الشهر</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=Noto+Naskh+Arabic:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
-<div id="login" class="login" hidden>
-  <h1>أهداف الشهر</h1>
-  <p class="muted">سجّل دخولك عشان تشوف أهدافك.</p>
-  <form id="login-form">
-    <input id="email" type="email" inputmode="email" autocomplete="username" placeholder="الإيميل" dir="ltr" required>
-    <input id="password" type="password" autocomplete="current-password" placeholder="الباسورد" dir="ltr" required>
-    <button type="submit" class="primary">دخول</button>
-    <p id="login-error" class="error" hidden></p>
-  </form>
+<div id="login" class="login">
+  <div class="login-inner">
+    <p class="kicker">متابعة شهرية</p>
+    <h1 class="display">أهداف الشهر</h1>
+    <p class="lede">سجّل دخولك عشان تشوف أهدافك وتتابع اللي عملته.</p>
+    <form id="login-form" class="login-form">
+      <label class="field">
+        <span class="field-label">الإيميل</span>
+        <input id="email" type="email" inputmode="email" autocomplete="username" dir="ltr" required>
+      </label>
+      <label class="field">
+        <span class="field-label">الباسورد</span>
+        <input id="password" type="password" autocomplete="current-password" dir="ltr" required>
+      </label>
+      <button type="submit" class="btn-primary">دخول</button>
+      <p id="login-error" class="error" hidden></p>
+    </form>
+  </div>
 </div>
 
 <div id="app" hidden>
-  <header>
-    <h1>أهداف الشهر</h1>
-    <div class="month-nav">
-      <button type="button" id="prev-month" aria-label="الشهر السابق">›</button>
-      <span id="month-label">—</span>
-      <button type="button" id="next-month" aria-label="الشهر التالي">‹</button>
+  <header class="app-header">
+    <div class="wrap">
+      <p class="kicker">متابعة شهرية</p>
+      <div class="month-nav">
+        <button type="button" id="prev-month" class="month-step" aria-label="الشهر السابق">›</button>
+        <h1 id="month-label" class="month-title">—</h1>
+        <button type="button" id="next-month" class="month-step" aria-label="الشهر التالي">‹</button>
+      </div>
     </div>
   </header>
 
-  <main>
-    <section>
-      <h2>أهداف الشهر</h2>
-      <div id="goals"></div>
-      <button type="button" id="add-goal" class="ghost">+ هدف جديد</button>
-      <form id="goal-form" class="card form" hidden>
-        <input id="goal-title" placeholder="الهدف" autocomplete="off">
-        <input id="goal-measure" placeholder="إزاي تعرف إنك وصلت؟ (اختياري)" autocomplete="off">
-        <div class="row">
-          <button type="submit" class="primary">حفظ الهدف</button>
-          <button type="button" id="cancel-goal" class="ghost">إلغاء</button>
+  <main class="wrap">
+    <section class="section">
+      <div class="section-head">
+        <h2>أهداف الشهر</h2>
+        <p class="section-hint">اكتب الهدف، وتحته إزاي تعرف إنك وصلت. علّم عليه لما يخلص.</p>
+      </div>
+      <div id="goals" class="goals">
+        <div class="skeleton" aria-hidden="true">
+          <div class="sk-row"></div>
+          <div class="sk-row"></div>
+          <div class="sk-row"></div>
+        </div>
+      </div>
+      <form id="goal-form" class="goal-form" hidden>
+        <p class="form-kicker">هدف جديد</p>
+        <input id="goal-title" placeholder="الهدف" autocomplete="off" aria-label="الهدف">
+        <input id="goal-measure" placeholder="إزاي تعرف إنك وصلت؟ (اختياري)" autocomplete="off" aria-label="إزاي تعرف إنك وصلت">
+        <div class="goal-form-actions">
+          <button type="submit" class="btn-primary">حفظ الهدف</button>
+          <button type="button" id="cancel-goal" class="btn-quiet">إلغاء</button>
         </div>
       </form>
     </section>
 
-    <section>
-      <h2>مراجعة آخر الشهر</h2>
-      <div id="reviews"></div>
+    <section class="section">
+      <div class="section-head">
+        <h2>مراجعة آخر الشهر</h2>
+        <p class="section-hint">جاوب على الأسئلة دي آخر الشهر. تقدر تعدّل الصياغة أو تضيف غيرها.</p>
+      </div>
+      <div id="reviews" class="reviews"></div>
     </section>
 
     <p id="status" class="status" aria-live="polite"></p>
   </main>
+
+  <div class="dock">
+    <div class="wrap">
+      <button type="button" id="add-goal" class="btn-dock">+ هدف جديد</button>
+    </div>
+  </div>
 </div>
 
 <script type="module" src="app.js"></script>
