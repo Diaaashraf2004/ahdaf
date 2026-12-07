@@ -732,19 +732,19 @@ h1, h2, h3 {
 /* ---------- weekly target picker ---------- */
 
 .target-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 10px;
-  overflow-x: auto;
-  scrollbar-width: none;
+  margin-top: 12px;
   padding: 0 2px;
 }
-.target-row::-webkit-scrollbar { display: none; }
 
-.target-label { flex: 0 0 auto; font-size: 12.5px; color: var(--muted); }
+.target-label {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
 
 .targets { display: flex; gap: 6px; }
+.targets .tpill { flex: 1 1 0; min-width: 0; }
 
 .tpill {
   appearance: none;
@@ -913,3 +913,70 @@ h1, h2, h3 {
 }
 .step-input:focus { border-bottom-color: var(--line); }
 .step-input::placeholder { color: #c9bfae; }
+
+/* ---------- header action ---------- */
+
+.hdr-row { display: flex; justify-content: center; margin-top: 10px; }
+
+.hdr-link {
+  appearance: none;
+  border: 1.5px solid var(--line);
+  background: var(--card);
+  color: var(--ink-2);
+  font-family: var(--head);
+  font-weight: 600;
+  font-size: 13px;
+  padding: 7px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+/* ---------- prayer ---------- */
+
+.pr-head { display: flex; align-items: baseline; justify-content: space-between; margin: 4px 0 14px; }
+.pr-title { font-size: 20px; }
+.pr-date { font-size: 12.5px; color: var(--muted); }
+
+.pr-list { padding: 6px 16px 10px; }
+
+.pr-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 0;
+  border-top: 1px solid var(--line);
+}
+.pr-row:first-child { border-top: 0; }
+
+.pr-name { flex: 1 1 auto; font-family: var(--head); font-weight: 700; font-size: 15.5px; }
+.pr-time { font-size: 12.5px; color: var(--muted); flex: 0 0 auto; }
+
+.pr-state {
+  flex: 0 0 auto;
+  font-family: var(--head);
+  font-weight: 600;
+  font-size: 12px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: #fff;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.pr-state.ontime { background: #e7f5f2; border-color: #bfe4dd; color: #1f7a6d; }
+.pr-state.late { background: var(--amber-soft); border-color: #f6d9ad; color: var(--amber-deep); }
+.pr-state.missed { background: #fdeeeb; border-color: #f6d5cd; color: #b5533c; }
+.pr-state.pending { color: var(--muted); }
+
+.pr-owed { padding: 14px 16px 16px; }
+.pr-owed .glabel { margin-bottom: 6px; }
+.pr-owed p { margin: 0; font-size: 14px; color: var(--ink-2); }
+
+.pr-history { padding: 14px 16px 16px; }
+.pr-streak { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+.pr-streak b { font-family: var(--head); font-size: 20px; }
+.pr-slip { font-size: 13px; color: var(--muted); line-height: 1.9; }
+
+.pr-push { padding: 14px 16px 15px; }
+.pr-push-text { margin: 0; font-size: 13.5px; line-height: 1.85; color: var(--ink-2); }
+.pr-push-btn { margin-top: 11px; width: 100%; font-size: 15px; padding: 12px 18px; }
