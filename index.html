@@ -1,105 +1,70 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#fdf6e9">
+<meta name="theme-color" content="#fbfbfa">
 <meta name="description" content="أهدافك الشهرية، متابعة يوم بيوم، ومراجعة في آخر الشهر.">
 <title>أهداف الشهر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="أهدافي">
-<meta name="mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="styles.css?v=11">
+<link rel="stylesheet" href="notion.css?v=1">
 </head>
 <body>
 
-<div id="login" class="login">
+<div id="login" class="login" hidden>
   <div class="login-card">
-    <p class="brand">أهداف</p>
-    <h1 class="login-title">أهداف الشهر</h1>
-    <p class="lede">ادخل تشوف أهدافك وتعلّم على اللي خلصته.</p>
-    <form id="login-form" class="login-form">
+    <h1>أهداف الشهر</h1>
+    <p>ادخل مرة واحدة، وبعدها يفتح على طول.</p>
+    <form id="login-form">
       <input id="email" type="email" inputmode="email" autocomplete="username" placeholder="الإيميل" dir="ltr" required>
       <input id="password" type="password" autocomplete="current-password" placeholder="الباسورد" dir="ltr" required>
-      <button type="submit" class="btn-primary">دخول</button>
-      <p id="login-error" class="error" hidden></p>
+      <button type="submit" class="btn btn-primary">دخول</button>
+      <p id="login-err" class="login-err" hidden></p>
     </form>
   </div>
 </div>
 
 <div id="app" hidden>
-  <header class="app-header">
-    <div class="wrap">
-      <div class="month-nav">
-        <button type="button" id="prev-month" class="month-step" aria-label="الشهر السابق">›</button>
-        <span id="month-label" class="month-title">—</span>
-        <button type="button" id="next-month" class="month-step" aria-label="الشهر التالي">‹</button>
-      </div>
-      <p id="month-hint" class="month-hint"></p>
-      <div class="hdr-row">
-        <button type="button" id="prayer-link" class="hdr-link">الصلوات</button>
-      </div>
+  <main class="page">
+    <nav class="crumb">
+      <button type="button" id="crumb-home">أهداف الشهر</button>
+      <span>/</span>
+      <span id="crumb-label"></span>
+    </nav>
+    <div class="page-head">
+      <span class="emoji" id="emoji">📓</span>
+      <h1 class="page-title" id="page-title">—</h1>
     </div>
-  </header>
+    <p class="page-sub" id="page-sub"></p>
 
-  <main class="wrap">
-    <div id="home">
-      <section id="composer" class="composer">
-        <div id="hero" class="hero">
-          <svg class="illo" viewBox="0 0 140 100" fill="none" aria-hidden="true">
-            <circle cx="99" cy="28" r="21" fill="#fbe8cd"/>
-            <circle cx="99" cy="28" r="11.5" fill="#e08a2b"/>
-            <path d="M22 84h96" stroke="#f0e3cd" stroke-width="3.5" stroke-linecap="round"/>
-            <path d="M58 84V60" stroke="#2f9e8f" stroke-width="3.5" stroke-linecap="round"/>
-            <path d="M58 66c-13 0-17.5-8.5-17.5-17 11 0 17.5 6.5 17.5 17Z" fill="#a9dcd3"/>
-            <path d="M58 71c13 0 19-8.5 19-19-11.5 0-19 8.5-19 19Z" fill="#2f9e8f"/>
-          </svg>
-          <h2 class="hero-title">إيه أول حاجة نفسك تعملها؟</h2>
-          <p class="hero-sub">سطر واحد بس. تقدر تعدّله بعدين.</p>
-        </div>
-
-        <div id="chips" class="chips" aria-label="اقتراحات"></div>
-
-        <form id="goal-form" class="add-row">
-          <input id="goal-title" type="text" placeholder="هدفك الشهر ده…" autocomplete="off" aria-label="هدف جديد">
-          <button type="submit" class="btn-add" aria-label="أضف الهدف">أضف</button>
-        </form>
-      </section>
-
-      <section id="week" class="week-block" hidden></section>
-
-      <h2 id="month-heading" class="block-title" hidden>أهداف الشهر</h2>
-
-      <section id="goals" class="goals" aria-live="polite">
-        <div class="skeleton" aria-hidden="true">
-          <div class="sk-card"></div>
-          <div class="sk-card"></div>
-        </div>
-      </section>
-
-      <section id="review-section" class="review-section" hidden>
-        <button type="button" id="review-toggle" class="review-link" aria-expanded="false">
-          <span>مراجعة آخر الشهر</span>
-          <span class="chev" aria-hidden="true">›</span>
-        </button>
-        <div id="reviews" class="reviews" hidden></div>
-      </section>
+    <div class="views" id="views" role="tablist">
+      <button type="button" data-view="list" class="on">قائمة</button>
+      <button type="button" data-view="table">جدول</button>
+      <button type="button" data-view="cal">تقويم</button>
     </div>
 
-    <section id="goal-page" class="goal-page" hidden></section>
-    <section id="prayer-page" class="goal-page" hidden></section>
+    <section id="home">
+      <section id="view-list"></section>
+      <section id="view-table" hidden></section>
+      <section id="view-cal" hidden></section>
+      <section id="review"></section>
+      <button type="button" id="prayer-link" class="addline" style="margin-top:22px">
+        <span class="plus">›</span><span>الصلوات</span>
+      </button>
+    </section>
 
-    <p id="status" class="status" aria-live="polite"></p>
+    <section id="subpage" hidden></section>
   </main>
 </div>
 
-<script type="module" src="app.js?v=11"></script>
+<div id="status" class="status" aria-live="polite"></div>
+<script type="module" src="notion.js?v=1"></script>
 </body>
 </html>
