@@ -12,6 +12,9 @@ const REVIEW_QUESTIONS = [
   'إيه اللي هعمله الشهر الجاي؟',
 ];
 
+const AR_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+const arNum = (value) => String(value).replace(/\d/g, (digit) => AR_DIGITS[Number(digit)]);
+
 const $ = (id) => document.getElementById(id);
 const loginEl = $('login');
 const appEl = $('app');
@@ -35,7 +38,7 @@ function currentYm() {
 
 function monthTitle(value) {
   const [year, month] = value.split('-').map(Number);
-  return `${MONTHS[month - 1]} ${year}`;
+  return `${MONTHS[month - 1]} ${arNum(year)}`;
 }
 
 function shiftYm(value, delta) {
@@ -46,7 +49,7 @@ function shiftYm(value, delta) {
 
 function shortDate(iso) {
   const date = new Date(iso);
-  return `${date.getDate()} ${MONTHS[date.getMonth()]}`;
+  return `${arNum(date.getDate())} ${MONTHS[date.getMonth()]}`;
 }
 
 function setStatus(text, sticky) {
