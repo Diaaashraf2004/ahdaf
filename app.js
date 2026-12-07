@@ -6,16 +6,32 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 const MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+const DAY_LETTERS = ['س', 'ح', 'ن', 'ث', 'ر', 'خ', 'ج'];
 const REVIEW_QUESTIONS = [
   'إيه اللي اتعلمته الشهر ده؟',
   'إيه اللي بقى أسهل عليّ؟',
   'إيه اللي هعمله الشهر الجاي؟',
 ];
+const WEEKLY_PREFIX = 'مراجعة أسبوع';
 const CHIPS = [
-  { label: 'صحتك', text: 'أتمرن مرتين في الأسبوع' },
+  { label: 'صحتك', text: 'أروح الجيم ٣ مرات في الأسبوع' },
   { label: 'شغلك', text: 'أخلّص شغلي بدري' },
   { label: 'فلوسك', text: 'أصرف أقل من الشهر اللي فات' },
   { label: 'بيتك', text: 'أرتّب البيت مرة في الأسبوع' },
+  { label: 'قرآنك', text: 'أقرأ جزء كل يوم' },
+  { label: 'مذاكرتك', text: 'أذاكر ساعة كل يوم' },
+];
+
+/* سطور قصيرة عن ضياع اليوم، من أقوال مشهورة */
+const QUOTES = [
+  { t: 'ما ندمت على شيء ندمي على يوم غربت شمسه، نقص فيه أجلي ولم يزد فيه عملي.', s: 'ابن مسعود' },
+  { t: 'الوقت كالسيف، إن لم تقطعه قطعك.', s: 'يُنسب للإمام علي' },
+  { t: 'أدركت أقوامًا كانوا أحرص على أوقاتهم منكم على دراهمكم.', s: 'الحسن البصري' },
+  { t: 'الوقت أنفس ما عنيت بحفظه، وأراه أسهل ما عليك يضيع.', s: 'الإمام الشافعي' },
+  { t: 'إنما أنت أيام، فإذا مضى يومك مضى بعضك.', s: 'الحسن البصري' },
+  { t: 'من علامة المقت إضاعة الوقت.', s: 'ابن القيم' },
+  { t: 'اغتنم خمسًا قبل خمس: فراغك قبل شغلك، وشبابك قبل هرمك.', s: 'حديث يُروى عن ابن عباس' },
+  { t: 'ما ضاع يوم لم تزد فيه خيرًا، ولا ربح يوم لم تنقص فيه شرًّا.', s: 'من أقوال السلف' },
 ];
 
 const AR_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
@@ -24,6 +40,8 @@ const arNum = (value) => String(value).replace(/\d/g, (digit) => AR_DIGITS[Numbe
 const $ = (id) => document.getElementById(id);
 const loginEl = $('login');
 const appEl = $('app');
+const homeEl = $('home');
+const goalPageEl = $('goal-page');
 const goalsEl = $('goals');
 const reviewsEl = $('reviews');
 const reviewSection = $('review-section');
@@ -35,6 +53,8 @@ const composer = $('composer');
 const goalForm = $('goal-form');
 const goalTitle = $('goal-title');
 const chipsEl = $('chips');
+const weekEl = $('week');
+const monthHeading = $('month-heading');
 
 let user = null;
 let ym = currentYm();
@@ -43,6 +63,8 @@ let progress = [];
 let reviews = [];
 let statusTimer = null;
 let pendingNoteId = null;
+let quoteSeed = Math.floor(Math.random() * 7);
+let newTarget = 3;
 const pending = new Map();
 
 function currentYm() {
@@ -64,6 +86,24 @@ function shiftYm(value, delta) {
 function shortDate(iso) {
   const date = new Date(iso);
   return `${arNum(date.getDate())} ${MONTHS[date.getMonth()]}`;
+}
+
+function ymd(date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
+function weekBounds() {
+  const now = new Date();
+  const offset = (now.getDay() + 1) % 7;
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - offset);
+  const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 7);
+  return { start, end };
+}
+
+function weekRangeLabel() {
+  const { start, end } = weekBounds();
+  const last = new Date(end.getTime() - 86400000);
+  return `${shortDate(start.toISOString())} – ${shortDate(last.toISOString())}`;
 }
 
 function showStatus(text) {
@@ -96,6 +136,7 @@ async function flush() {
 
 async function boot() {
   buildChips();
+  buildTargets();
   const { data } = await supabase.auth.getSession();
   if (data.session) {
     user = data.session.user;
@@ -139,8 +180,7 @@ $('login-form').addEventListener('submit', async (event) => {
 
 /* ---------- data ---------- */
 
-function reviewEligible() {
-  const [year, month] = ym.split('-').map(Number);
+function monthReviewEligible() {
   const now = new Date();
   const current = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
   if (ym < current) return true;
@@ -153,48 +193,214 @@ async function loadMonth() {
   monthHint.textContent = '';
   goalsEl.hidden = false;
   goalsEl.innerHTML = '<div class="skeleton" aria-hidden="true"><div class="sk-card"></div><div class="sk-card"></div></div>';
+  weekEl.hidden = true;
+  weekEl.textContent = '';
+  monthHeading.hidden = true;
   reviewsEl.textContent = '';
   reviewSection.hidden = true;
 
   await supabase.from('months').upsert({ user_id: user.id, ym }, { onConflict: 'user_id,ym', ignoreDuplicates: true });
 
-  const [goalsRes, progressRes] = await Promise.all([
+  const [goalsRes, progressRes, reviewsRes] = await Promise.all([
     supabase.from('goals').select('*').eq('ym', ym).order('position', { ascending: true }).order('created_at', { ascending: true }),
     supabase.from('progress').select('*').eq('ym', ym).order('created_at', { ascending: true }),
+    supabase.from('reviews').select('*').eq('ym', ym).order('created_at', { ascending: true }),
   ]);
 
   goals = goalsRes.data || [];
   progress = progressRes.data || [];
+  reviews = reviewsRes.data || [];
   pendingNoteId = null;
 
-  if (reviewEligible()) {
-    const { data } = await supabase.from('reviews').select('*').eq('ym', ym).order('position', { ascending: true });
-    reviews = data || [];
-    if (reviews.length === 0) {
-      const rows = REVIEW_QUESTIONS.map((question, index) => ({ user_id: user.id, ym, question, answer: '', position: index }));
-      const inserted = await supabase.from('reviews').insert(rows).select();
-      reviews = inserted.data || [];
-    }
-  } else {
-    reviews = [];
+  const monthAnswers = reviews.filter((row) => !row.question.trim().startsWith(WEEKLY_PREFIX));
+  if (monthReviewEligible() && monthAnswers.length === 0) {
+    const rows = REVIEW_QUESTIONS.map((question, index) => ({ user_id: user.id, ym, question, answer: '', position: index }));
+    const inserted = await supabase.from('reviews').insert(rows).select();
+    reviews = reviews.concat(inserted.data || []);
   }
 
   render();
 }
 
+function goalIdFromHash() {
+  const match = (location.hash || '').match(/^#\/g\/([^/]+)$/);
+  return match ? match[1] : null;
+}
+
 function render() {
+  const goalId = goalIdFromHash();
+  const goal = goalId ? goals.find((item) => item.id === goalId) : null;
+
+  if (goal) {
+    homeEl.hidden = true;
+    goalPageEl.hidden = false;
+    renderGoalPage(goal);
+    return;
+  }
+
+  if (goalId) location.hash = '#/';
+  homeEl.hidden = false;
+  goalPageEl.hidden = true;
+  renderHome();
+}
+
+function renderHome() {
   const filled = goals.length > 0;
   composer.classList.toggle('filled', filled);
 
-  if (!filled) {
-    monthHint.textContent = 'لسه مفيش أهداف الشهر ده';
-  } else {
-    const done = goals.filter((goal) => goal.done).length;
-    monthHint.textContent = `خلصت ${arNum(done)} من ${arNum(goals.length)}`;
-  }
+  const done = goals.filter((goal) => goal.done).length;
+  monthHint.textContent = filled ? `خلصت ${arNum(done)} من ${arNum(goals.length)}` : 'لسه مفيش أهداف الشهر ده';
 
+  renderWeek(filled);
   renderGoals();
   renderReviewSection();
+}
+
+/* ---------- week ---------- */
+
+function renderWeek(filled) {
+  const isCurrent = ym === currentYm();
+  const weekly = reviews
+    .filter((row) => row.question.trim().startsWith(WEEKLY_PREFIX) && (row.answer || '').trim())
+    .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+
+  if (!isCurrent) {
+    weekEl.hidden = true;
+    weekEl.textContent = '';
+    monthHeading.hidden = !filled;
+    return;
+  }
+
+  weekEl.hidden = false;
+  weekEl.textContent = '';
+  monthHeading.hidden = !filled;
+
+  const head = document.createElement('div');
+  head.className = 'week-head';
+  const label = document.createElement('span');
+  label.className = 'week-label';
+  label.textContent = 'الأسبوع ده';
+  const range = document.createElement('span');
+  range.className = 'week-range';
+  range.textContent = weekRangeLabel();
+  head.append(label, range);
+  weekEl.append(head);
+
+  const { start, end } = weekBounds();
+  const weekEntries = progress
+    .filter((row) => {
+      const at = new Date(row.created_at);
+      return at >= start && at < end;
+    })
+    .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+
+  const card = document.createElement('div');
+  card.className = 'card week';
+
+  const did = group('اللي عملته');
+  if (weekEntries.length === 0) {
+    did.append(emptyLine('لسه مفيش حاجة متسجلة الأسبوع ده.'));
+  } else {
+    for (const entry of weekEntries) {
+      const goal = goals.find((item) => item.id === entry.goal_id);
+      const row = document.createElement('div');
+      row.className = 'wrow';
+      const when = document.createElement('span');
+      when.className = 'when';
+      when.textContent = shortDate(entry.created_at);
+      const what = document.createElement('span');
+      what.className = 'what';
+      what.textContent = (entry.body || '').trim() || (goal ? goal.title : 'خطوة');
+      row.append(when, what);
+      did.append(row);
+    }
+  }
+
+  const left = group('اللي فاضل');
+  const openGoals = goals.filter((goal) => !goal.done);
+  if (openGoals.length === 0) {
+    left.append(emptyLine('مفيش حاجة فاضلة الشهر ده.'));
+  } else {
+    for (const goal of openGoals) {
+      const row = document.createElement('div');
+      row.className = 'wrow';
+      const what = document.createElement('span');
+      what.className = 'what';
+      what.textContent = goal.title;
+      row.append(what);
+      left.append(row);
+    }
+  }
+
+  const kept = group('اللي كملت عليه');
+  const counts = new Map();
+  for (const entry of weekEntries) counts.set(entry.goal_id, (counts.get(entry.goal_id) || 0) + 1);
+  const repeated = Array.from(counts.entries()).filter(([, count]) => count >= 2).sort((a, b) => b[1] - a[1]);
+
+  if (repeated.length === 0) {
+    kept.append(emptyLine('لسه مفيش حاجة كررتها الأسبوع ده.'));
+  } else {
+    for (const [goalId, count] of repeated) {
+      const goal = goals.find((item) => item.id === goalId);
+      if (!goal) continue;
+      const row = document.createElement('div');
+      row.className = 'wrow';
+      const what = document.createElement('span');
+      what.className = 'what';
+      what.textContent = goal.title;
+      const badge = document.createElement('span');
+      badge.className = 'count';
+      badge.textContent = `${arNum(count)} مرات`;
+      row.append(what, badge);
+      kept.append(row);
+    }
+  }
+
+  card.append(did, left, kept);
+  weekEl.append(card);
+
+  if (weekly.length) {
+    const latest = weekly[0];
+    const box = document.createElement('div');
+    box.className = 'card analysis';
+
+    const top = document.createElement('div');
+    top.className = 'atop';
+    const badge = document.createElement('span');
+    badge.className = 'abadge';
+    badge.textContent = 'تحليل الأسبوع';
+    const title = document.createElement('h3');
+    title.textContent = latest.question.trim();
+    top.append(badge, title);
+
+    const text = document.createElement('p');
+    text.className = 'atext';
+    text.textContent = latest.answer.trim();
+
+    box.append(top, text);
+    weekEl.append(box);
+  }
+}
+
+function group(title) {
+  const wrap = document.createElement('div');
+  wrap.className = 'wgroup';
+  const label = document.createElement('p');
+  label.className = 'glabel';
+  const dot = document.createElement('span');
+  dot.className = 'gdot';
+  const text = document.createElement('span');
+  text.textContent = title;
+  label.append(dot, text);
+  wrap.append(label);
+  return wrap;
+}
+
+function emptyLine(text) {
+  const line = document.createElement('p');
+  line.className = 'wempty';
+  line.textContent = text;
+  return line;
 }
 
 /* ---------- chips ---------- */
@@ -222,13 +428,46 @@ function buildChips() {
   }
 }
 
+function buildTargets() {
+  const row = document.createElement('div');
+  row.className = 'target-row';
+  const label = document.createElement('span');
+  label.className = 'target-label';
+  label.textContent = 'كام مرة في الأسبوع؟';
+  const wrap = document.createElement('div');
+  wrap.className = 'targets';
+  for (let value = 1; value <= 7; value += 1) {
+    const pill = document.createElement('button');
+    pill.type = 'button';
+    pill.className = 'tpill' + (value === newTarget ? ' on' : '');
+    pill.textContent = arNum(value);
+    pill.setAttribute('aria-label', arNum(value) + ' مرات في الأسبوع');
+    pill.addEventListener('click', () => {
+      newTarget = value;
+      for (const other of wrap.children) other.classList.toggle('on', other === pill);
+    });
+    wrap.append(pill);
+  }
+  row.append(label, wrap);
+  goalForm.after(row);
+}
+
 goalTitle.addEventListener('input', () => {
   if (!goalTitle.value.trim()) {
     for (const other of chipsEl.children) other.classList.remove('on');
   }
 });
 
-/* ---------- goals ---------- */
+/* ---------- goals (home) ---------- */
+
+function loggedDays(goalId) {
+  const set = new Set();
+  for (const entry of progress) {
+    if (entry.goal_id !== goalId) continue;
+    set.add(ymd(new Date(entry.created_at)));
+  }
+  return set;
+}
 
 function renderGoals() {
   goalsEl.textContent = '';
@@ -257,41 +496,26 @@ function goalCard(goal) {
   check.addEventListener('change', () => {
     goal.done = check.checked;
     card.classList.toggle('done', goal.done);
-    const done = goals.filter((entry) => entry.done).length;
-    monthHint.textContent = `خلصت ${arNum(done)} من ${arNum(goals.length)}`;
+    monthHint.textContent = `خلصت ${arNum(goals.filter((entry) => entry.done).length)} من ${arNum(goals.length)}`;
     scheduleSave(`done-${goal.id}`, () => supabase.from('goals').update({ done: goal.done }).eq('id', goal.id));
   });
 
   const body = document.createElement('div');
   body.className = 'goal-body';
 
-  const title = document.createElement('input');
-  title.type = 'text';
-  title.className = 'goal-title';
-  title.value = goal.title;
-  title.setAttribute('aria-label', 'الهدف');
-  title.addEventListener('input', () => {
-    const value = title.value.trim();
-    if (!value) return;
-    goal.title = value;
-    scheduleSave(`title-${goal.id}`, () => supabase.from('goals').update({ title: value }).eq('id', goal.id));
-  });
+  const open = document.createElement('button');
+  open.type = 'button';
+  open.className = 'goal-link';
+  open.textContent = goal.title;
+  open.addEventListener('click', () => { location.hash = `#/g/${goal.id}`; });
 
-  body.append(title);
+  const days = loggedDays(goal.id).size;
+  const meta = document.createElement('span');
+  meta.className = 'goal-meta';
+  const target = goal.weekly_target || 3;
+  meta.textContent = `${days ? `${arNum(days)} أيام متسجلة` : 'لسه مفيش أيام'} · ${arNum(target)} في الأسبوع`;
 
-  if (goal.measure) {
-    const measure = document.createElement('input');
-    measure.type = 'text';
-    measure.className = 'goal-measure';
-    measure.value = goal.measure;
-    measure.placeholder = 'إزاي تعرف إنك وصلت؟';
-    measure.setAttribute('aria-label', 'إزاي تعرف إنك وصلت');
-    measure.addEventListener('input', () => {
-      goal.measure = measure.value.trim();
-      scheduleSave(`measure-${goal.id}`, () => supabase.from('goals').update({ measure: goal.measure }).eq('id', goal.id));
-    });
-    body.append(measure);
-  }
+  body.append(open, meta);
 
   const actions = document.createElement('div');
   actions.className = 'goal-actions';
@@ -300,8 +524,20 @@ function goalCard(goal) {
   plus.type = 'button';
   plus.className = 'plus';
   plus.textContent = '+';
-  plus.setAttribute('aria-label', 'سجّل خطوة');
-  plus.addEventListener('click', () => addStep(goal, card, steps));
+  plus.setAttribute('aria-label', 'سجّل النهاردة');
+  plus.addEventListener('click', async () => {
+    const todayKey = ymd(new Date());
+    if (loggedDays(goal.id).has(todayKey)) { location.hash = `#/g/${goal.id}`; return; }
+    const { data, error } = await supabase.from('progress')
+      .insert({ user_id: user.id, goal_id: goal.id, ym, body: '' })
+      .select()
+      .single();
+    if (error) { console.error(error); showStatus('مش اتحفظت'); return; }
+    progress.push(data);
+    meta.textContent = `${arNum(loggedDays(goal.id).size)} أيام متسجلة`;
+    showStatus('اتسجل النهاردة');
+    location.hash = `#/g/${goal.id}`;
+  });
 
   const remove = document.createElement('button');
   remove.type = 'button';
@@ -312,31 +548,217 @@ function goalCard(goal) {
     if (!confirm('تحذف الهدف ده؟')) return;
     goals = goals.filter((entry) => entry.id !== goal.id);
     progress = progress.filter((entry) => entry.goal_id !== goal.id);
-    card.remove();
-    if (goals.length === 0) render();
-    else monthHint.textContent = `خلصت ${arNum(goals.filter((entry) => entry.done).length)} من ${arNum(goals.length)}`;
+    render();
     const { error } = await supabase.from('goals').delete().eq('id', goal.id);
     showStatus(error ? 'مش اتحذف' : 'اتحذف');
   });
 
   actions.append(plus, remove);
   top.append(check, body, actions);
-
-  const steps = document.createElement('ul');
-  steps.className = 'steps';
-
-  card.append(top, steps);
-  paintSteps(goal, steps);
+  card.append(top);
 
   return card;
 }
 
-function paintSteps(goal, steps) {
-  steps.textContent = '';
-  const entries = progress.filter((entry) => entry.goal_id === goal.id);
+/* ---------- goal page ---------- */
+
+function renderGoalPage(goal) {
+  goalPageEl.textContent = '';
+
+  const top = document.createElement('div');
+  top.className = 'gp-top';
+
+  const back = document.createElement('button');
+  back.type = 'button';
+  back.className = 'gp-back';
+  back.textContent = 'رجوع';
+  back.addEventListener('click', () => { location.hash = '#/'; });
+
+  const title = document.createElement('input');
+  title.type = 'text';
+  title.className = 'gp-title';
+  title.value = goal.title;
+  title.setAttribute('aria-label', 'اسم الهدف');
+  title.addEventListener('input', () => {
+    const value = title.value.trim();
+    if (!value) return;
+    goal.title = value;
+    scheduleSave(`title-${goal.id}`, () => supabase.from('goals').update({ title: value }).eq('id', goal.id));
+  });
+
+  top.append(back, title);
+  goalPageEl.append(top);
+
+  const [year, month] = ym.split('-').map(Number);
+  const monthStart = new Date(year, month - 1, 1);
+  const daysInMonth = new Date(year, month, 0).getDate();
+  const today = new Date();
+  const todayKey = ymd(today);
+  const created = new Date(goal.created_at);
+  const startDay = created > monthStart ? new Date(created.getFullYear(), created.getMonth(), created.getDate()) : monthStart;
+  const logged = loggedDays(goal.id);
+
+  let elapsed = 0;
+  let loggedCount = 0;
+  const missedDays = [];
+
+  for (let day = 1; day <= daysInMonth; day += 1) {
+    const date = new Date(year, month - 1, day);
+    if (date < startDay || date > today) continue;
+    elapsed += 1;
+    const key = ymd(date);
+    if (logged.has(key)) loggedCount += 1;
+    else if (key !== todayKey) missedDays.push({ day, date, key });
+  }
+
+  const card = document.createElement('div');
+  card.className = 'card gp-card';
+
+  const stats = document.createElement('div');
+  stats.className = 'gp-stats';
+  const count = document.createElement('span');
+  count.className = 'gp-count';
+  count.textContent = `${arNum(loggedCount)} أيام`;
+  const sub = document.createElement('span');
+  sub.className = 'gp-sub';
+  sub.textContent = elapsed ? `من ${arNum(elapsed)} يوم` : 'الشهر لسه بيبدأ';
+  stats.append(count, sub);
+
+  const bar = document.createElement('div');
+  bar.className = 'gp-bar';
+  const fill = document.createElement('i');
+  fill.style.width = `${elapsed ? Math.round((loggedCount / elapsed) * 100) : 0}%`;
+  bar.append(fill);
+
+  card.append(stats, bar);
+
+  const bounds = weekBounds();
+  const weekCount = progress.filter((entry) => {
+    if (entry.goal_id !== goal.id) return false;
+    const at = new Date(entry.created_at);
+    return at >= bounds.start && at < bounds.end;
+  }).length;
+  const target = goal.weekly_target || 3;
+
+  const weekLine = document.createElement('div');
+  weekLine.className = 'week-target';
+  const weekText = document.createElement('span');
+  weekText.textContent = 'الأسبوع ده';
+  const weekValue = document.createElement('b');
+  weekValue.textContent = `${arNum(weekCount)} من ${arNum(target)}`;
+  weekLine.append(weekText, weekValue);
+  card.append(weekLine);
+
+  const head = document.createElement('div');
+  head.className = 'cal-head';
+  for (const letter of DAY_LETTERS) {
+    const cell = document.createElement('span');
+    cell.textContent = letter;
+    head.append(cell);
+  }
+  card.append(head);
+
+  const cal = document.createElement('div');
+  cal.className = 'cal';
+  const offset = (monthStart.getDay() + 1) % 7;
+  for (let i = 0; i < offset; i += 1) {
+    const blank = document.createElement('div');
+    blank.className = 'cell blank';
+    cal.append(blank);
+  }
+
+  const quoteBox = document.createElement('div');
+  quoteBox.className = 'card quote-card';
+  quoteBox.hidden = true;
+
+  function showQuote(day, date) {
+    const quote = QUOTES[(day + quoteSeed) % QUOTES.length];
+    quoteBox.textContent = '';
+    const text = document.createElement('p');
+    text.className = 'qtext';
+    text.textContent = `«${quote.t}»`;
+    const src = document.createElement('p');
+    src.className = 'qsrc';
+    src.textContent = `${quote.s} — يوم ${arNum(day)} ${MONTHS[month - 1]} فات من غير تسجيل`;
+    quoteBox.append(text, src);
+    quoteBox.hidden = false;
+  }
+
+  for (let day = 1; day <= daysInMonth; day += 1) {
+    const date = new Date(year, month - 1, day);
+    const key = ymd(date);
+    const cell = document.createElement('button');
+    cell.type = 'button';
+    cell.className = 'cell';
+    const num = document.createElement('span');
+    num.className = 'n';
+    num.textContent = arNum(day);
+    cell.append(num);
+
+    if (date > today) {
+      cell.classList.add('future');
+    } else if (logged.has(key)) {
+      cell.classList.add('logged');
+      cell.addEventListener('click', () => {
+        const row = goalPageEl.querySelector(`[data-day="${key}"]`);
+        if (row) {
+          row.scrollIntoView({ block: 'center', behavior: 'smooth' });
+          const input = row.querySelector('input');
+          if (input) input.focus();
+        }
+      });
+    } else if (date >= startDay && key !== todayKey) {
+      cell.classList.add('missed');
+      cell.addEventListener('click', () => showQuote(day, date));
+    } else if (key === todayKey) {
+      cell.classList.add('today');
+      cell.addEventListener('click', async () => {
+        const { data, error } = await supabase.from('progress')
+          .insert({ user_id: user.id, goal_id: goal.id, ym, body: '' })
+          .select()
+          .single();
+        if (error) { console.error(error); showStatus('مش اتحفظت'); return; }
+        progress.push(data);
+        showStatus('اتسجل النهاردة');
+        render();
+      });
+    }
+
+    cal.append(cell);
+  }
+
+  card.append(cal);
+  goalPageEl.append(card);
+  goalPageEl.append(quoteBox);
+
+  if (missedDays.length) {
+    const last = missedDays[missedDays.length - 1];
+    showQuote(last.day, last.date);
+  }
+
+  const logTitle = document.createElement('p');
+  logTitle.className = 'glabel gp-logtitle';
+  const logDot = document.createElement('span');
+  logDot.className = 'gdot';
+  const logText = document.createElement('span');
+  logText.textContent = 'السجل';
+  logTitle.append(logDot, logText);
+  goalPageEl.append(logTitle);
+
+  const list = document.createElement('ul');
+  list.className = 'steps gp-log';
+  const entries = progress
+    .filter((entry) => entry.goal_id === goal.id)
+    .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+
+  if (!entries.length) {
+    list.append(emptyLine('لسه مفيش حاجة متسجلة. دوس على النهاردة في التقويم.'));
+  }
+
   for (const entry of entries) {
     const item = document.createElement('li');
     item.className = 'step';
+    item.dataset.day = ymd(new Date(entry.created_at));
 
     const dot = document.createElement('span');
     dot.className = 'dot';
@@ -345,77 +767,28 @@ function paintSteps(goal, steps) {
     when.className = 'when';
     when.textContent = shortDate(entry.created_at);
 
-    const what = document.createElement('span');
-    what.className = 'what';
-    what.textContent = entry.body || '';
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.className = 'step-input';
+    input.placeholder = 'سطر قصير (اختياري)';
+    input.value = entry.body || '';
+    input.setAttribute('aria-label', 'سطر قصير');
 
-    const del = document.createElement('button');
-    del.type = 'button';
-    del.className = 'del';
-    del.textContent = '×';
-    del.setAttribute('aria-label', 'حذف الخطوة');
-    del.addEventListener('click', async () => {
-      item.remove();
-      progress = progress.filter((row) => row.id !== entry.id);
-      const { error } = await supabase.from('progress').delete().eq('id', entry.id);
-      if (error) console.error(error);
+    let timer = null;
+    input.addEventListener('input', () => {
+      clearTimeout(timer);
+      timer = setTimeout(async () => {
+        entry.body = input.value.trim();
+        const { error } = await supabase.from('progress').update({ body: entry.body }).eq('id', entry.id);
+        if (error) console.error(error);
+      }, 600);
     });
 
-    item.append(dot, when, what, del);
-    steps.append(item);
-
-    if (pendingNoteId === entry.id) {
-      steps.append(noteRow(entry, item, steps, goal));
-      pendingNoteId = null;
-    }
+    item.append(dot, when, input);
+    list.append(item);
   }
-}
 
-function noteRow(entry, item, steps, goal) {
-  const wrap = document.createElement('li');
-  wrap.className = 'step-note';
-  const input = document.createElement('input');
-  input.type = 'text';
-  input.placeholder = 'سطر قصير (اختياري)';
-  input.setAttribute('aria-label', 'سطر قصير');
-  input.value = entry.body || '';
-
-  let timer = null;
-  input.addEventListener('input', () => {
-    clearTimeout(timer);
-    timer = setTimeout(async () => {
-      entry.body = input.value.trim();
-      const what = item.querySelector('.what');
-      if (what) what.textContent = entry.body;
-      const { error } = await supabase.from('progress').update({ body: entry.body }).eq('id', entry.id);
-      if (error) console.error(error);
-    }, 600);
-  });
-
-  input.addEventListener('blur', () => {
-    wrap.remove();
-    if (!entry.body) paintSteps(goal, steps);
-  });
-
-  input.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter') { event.preventDefault(); input.blur(); }
-  });
-
-  wrap.append(input);
-  setTimeout(() => input.focus(), 40);
-  return wrap;
-}
-
-async function addStep(goal, card, steps) {
-  const { data, error } = await supabase.from('progress')
-    .insert({ user_id: user.id, goal_id: goal.id, ym, body: '' })
-    .select()
-    .single();
-  if (error) { console.error(error); showStatus('مش اتحفظت'); return; }
-  progress.push(data);
-  pendingNoteId = data.id;
-  paintSteps(goal, steps);
-  showStatus('اتسجلت خطوة');
+  goalPageEl.append(list);
 }
 
 /* ---------- add goal ---------- */
@@ -425,10 +798,18 @@ goalForm.addEventListener('submit', async (event) => {
   const title = goalTitle.value.trim();
   if (!title) { goalTitle.focus(); return; }
   const position = goals.length;
-  const { data, error } = await supabase.from('goals')
-    .insert({ user_id: user.id, ym, title, measure: '', position })
+  let { data, error } = await supabase.from('goals')
+    .insert({ user_id: user.id, ym, title, measure: '', position, weekly_target: newTarget })
     .select()
     .single();
+  if (error && String(error.message || '').includes('weekly_target')) {
+    const retry = await supabase.from('goals')
+      .insert({ user_id: user.id, ym, title, measure: '', position })
+      .select()
+      .single();
+    data = retry.data;
+    error = retry.error;
+  }
   if (error) { console.error(error); showStatus('الهدف مش اتحفظ'); return; }
   goals.push(data);
   goalTitle.value = '';
@@ -439,22 +820,23 @@ goalForm.addEventListener('submit', async (event) => {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 });
 
-/* ---------- review ---------- */
+/* ---------- month review ---------- */
 
 function renderReviewSection() {
-  if (reviews.length === 0) {
+  const monthly = reviews.filter((row) => !row.question.trim().startsWith(WEEKLY_PREFIX));
+  if (monthly.length === 0) {
     reviewSection.hidden = true;
     return;
   }
   reviewSection.hidden = false;
   reviewToggle.setAttribute('aria-expanded', 'false');
   reviewsEl.hidden = true;
-  renderReviews();
+  renderReviews(monthly);
 }
 
-function renderReviews() {
+function renderReviews(monthly) {
   reviewsEl.textContent = '';
-  for (const review of reviews) {
+  for (const review of monthly) {
     const box = document.createElement('div');
     box.className = 'card review';
 
@@ -488,14 +870,18 @@ reviewToggle.addEventListener('click', () => {
 $('prev-month').addEventListener('click', () => {
   ym = shiftYm(ym, -1);
   localStorage.setItem('ahdaf-month', ym);
+  location.hash = '#/';
   loadMonth();
 });
 
 $('next-month').addEventListener('click', () => {
   ym = shiftYm(ym, 1);
   localStorage.setItem('ahdaf-month', ym);
+  location.hash = '#/';
   loadMonth();
 });
+
+window.addEventListener('hashchange', () => render());
 
 /* ---------- start ---------- */
 
