@@ -43,7 +43,7 @@ const PRAYERS = [
 ];
 const TANTA = { lat: 30.7865, lon: 31.0004 };
 const ONTIME_MINUTES = 10;
-const VAPID_PUBLIC = 'BMWaa3l4E_0lqurTqJSKfS7HiuQva6Cxya5IthVHmzqJRWOKO1imY8J6qlCdWDmPdORyBoFmuZvouHrMBQWWMtM';
+const VAPID_PUBLIC = 'BCKXaAgSEKMWcN-7HjHzTlxQobul4PbXv5pnT9d4MGyVz9wbyJC6TRbU5j-qYcerzH5ipD9rgo2q-DmCZWiyG7o';
 
 const AR_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
 const arNum = (value) => String(value).replace(/\d/g, (digit) => AR_DIGITS[Number(digit)]);
