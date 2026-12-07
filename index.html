@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="styles.css?v=5">
+<link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body>
 
@@ -41,47 +41,55 @@
   </header>
 
   <main class="wrap">
-    <section id="composer" class="composer">
-      <div id="hero" class="hero">
-        <svg class="illo" viewBox="0 0 140 100" fill="none" aria-hidden="true">
-          <circle cx="99" cy="28" r="21" fill="#fbe8cd"/>
-          <circle cx="99" cy="28" r="11.5" fill="#e08a2b"/>
-          <path d="M22 84h96" stroke="#f0e3cd" stroke-width="3.5" stroke-linecap="round"/>
-          <path d="M58 84V60" stroke="#2f9e8f" stroke-width="3.5" stroke-linecap="round"/>
-          <path d="M58 66c-13 0-17.5-8.5-17.5-17 11 0 17.5 6.5 17.5 17Z" fill="#a9dcd3"/>
-          <path d="M58 71c13 0 19-8.5 19-19-11.5 0-19 8.5-19 19Z" fill="#2f9e8f"/>
-        </svg>
-        <h2 class="hero-title">إيه أول حاجة نفسك تعملها؟</h2>
-        <p class="hero-sub">سطر واحد بس. تقدر تعدّله بعدين.</p>
-      </div>
+    <div id="home">
+      <section id="composer" class="composer">
+        <div id="hero" class="hero">
+          <svg class="illo" viewBox="0 0 140 100" fill="none" aria-hidden="true">
+            <circle cx="99" cy="28" r="21" fill="#fbe8cd"/>
+            <circle cx="99" cy="28" r="11.5" fill="#e08a2b"/>
+            <path d="M22 84h96" stroke="#f0e3cd" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M58 84V60" stroke="#2f9e8f" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M58 66c-13 0-17.5-8.5-17.5-17 11 0 17.5 6.5 17.5 17Z" fill="#a9dcd3"/>
+            <path d="M58 71c13 0 19-8.5 19-19-11.5 0-19 8.5-19 19Z" fill="#2f9e8f"/>
+          </svg>
+          <h2 class="hero-title">إيه أول حاجة نفسك تعملها؟</h2>
+          <p class="hero-sub">سطر واحد بس. تقدر تعدّله بعدين.</p>
+        </div>
 
-      <div id="chips" class="chips" aria-label="اقتراحات"></div>
+        <div id="chips" class="chips" aria-label="اقتراحات"></div>
 
-      <form id="goal-form" class="add-row">
-        <input id="goal-title" type="text" placeholder="هدفك الشهر ده…" autocomplete="off" aria-label="هدف جديد">
-        <button type="submit" class="btn-add" aria-label="أضف الهدف">أضف</button>
-      </form>
-    </section>
+        <form id="goal-form" class="add-row">
+          <input id="goal-title" type="text" placeholder="هدفك الشهر ده…" autocomplete="off" aria-label="هدف جديد">
+          <button type="submit" class="btn-add" aria-label="أضف الهدف">أضف</button>
+        </form>
+      </section>
 
-    <section id="goals" class="goals" aria-live="polite">
-      <div class="skeleton" aria-hidden="true">
-        <div class="sk-card"></div>
-        <div class="sk-card"></div>
-      </div>
-    </section>
+      <section id="week" class="week-block" hidden></section>
 
-    <section id="review-section" class="review-section" hidden>
-      <button type="button" id="review-toggle" class="review-link" aria-expanded="false">
-        <span>مراجعة آخر الشهر</span>
-        <span class="chev" aria-hidden="true">›</span>
-      </button>
-      <div id="reviews" class="reviews" hidden></div>
-    </section>
+      <h2 id="month-heading" class="block-title" hidden>أهداف الشهر</h2>
+
+      <section id="goals" class="goals" aria-live="polite">
+        <div class="skeleton" aria-hidden="true">
+          <div class="sk-card"></div>
+          <div class="sk-card"></div>
+        </div>
+      </section>
+
+      <section id="review-section" class="review-section" hidden>
+        <button type="button" id="review-toggle" class="review-link" aria-expanded="false">
+          <span>مراجعة آخر الشهر</span>
+          <span class="chev" aria-hidden="true">›</span>
+        </button>
+        <div id="reviews" class="reviews" hidden></div>
+      </section>
+    </div>
+
+    <section id="goal-page" class="goal-page" hidden></section>
 
     <p id="status" class="status" aria-live="polite"></p>
   </main>
 </div>
 
-<script type="module" src="app.js?v=5"></script>
+<script type="module" src="app.js?v=7"></script>
 </body>
 </html>
