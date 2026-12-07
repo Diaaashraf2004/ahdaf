@@ -156,9 +156,13 @@ function renderGoals() {
   goalsEl.textContent = '';
 
   if (goals.length === 0) {
-    const empty = document.createElement('p');
+    const empty = document.createElement('div');
     empty.className = 'empty';
-    empty.textContent = 'مفيش أهداف لسه. ابدأ بهدف واحد صغير وتابعه هنا.';
+    const emptyTitle = document.createElement('strong');
+    emptyTitle.textContent = 'مفيش أهداف لسه';
+    const emptyHint = document.createElement('span');
+    emptyHint.textContent = 'ابدأ بهدف واحد صغير، وتابعه هنا.';
+    empty.append(emptyTitle, emptyHint);
     goalsEl.append(empty);
   }
 
